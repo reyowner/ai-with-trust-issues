@@ -12,7 +12,7 @@
 <p align="center">
   <a href="#try-it">Try it</a> |
   <a href="#how-it-works">How it works</a> |
-  <a href="#it-speaks-or-something">It speaks "or something"</a> |
+  <a href="#messy-prompts-are-fine">Messy prompts are fine</a> |
   <a href="#what-it-cannot-do">What it cannot do</a> |
   <a href="skills/README.md">All 146 skills</a>
 </p>
@@ -100,7 +100,7 @@ Full rules: [Claude](claude/rules/skill-router.md), [Codex](codex/AGENTS-additio
 
 </details>
 
-## It speaks "or something"
+## Messy prompts are fine
 
 I type the way I think, so my requests come out messy. When I say "or something", "maybe" or "etc.", I usually mean I'm not sure yet.
 
