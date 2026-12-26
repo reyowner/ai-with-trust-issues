@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" role="img" aria-label="Two eyes, closed. One opens for a moment to check.">
+<style>
+.o{animation:o 9s infinite}
+@keyframes o{0%,70%{transform:translateY(0)}73%,86%{transform:translateY(-95px)}89%,100%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.o{animation:none}}
+</style>
+<defs><clipPath id="r"><circle cx="175" cy="60" r="44"/></clipPath></defs>
+<rect width="240" height="120" rx="60" fill="#4CC38A"/>
+<circle cx="65" cy="60" r="44" fill="#2B8F61"/><path d="M27 66Q65 92 103 66" fill="none" stroke="#10201A" stroke-width="6" stroke-linecap="round"/>
+<circle cx="175" cy="60" r="44" fill="#fff"/><circle cx="163" cy="66" r="19" fill="#10201A"/>
+<g clip-path="url(#r)"><g class="o"><circle cx="175" cy="60" r="46" fill="#2B8F61"/><path d="M137 66Q175 92 213 66" fill="none" stroke="#10201A" stroke-width="6" stroke-linecap="round"/></g></g>
+</svg>

@@ -1,0 +1,156 @@
+<p align="center">
+  <img src="assets/trust-me.svg" width="100%" alt="Small eyes say: It works. Trust me. Big eyes narrow and say: Show me. The small eyes say: Here is the proof. The big eyes open and say: Okay. Your call, human.">
+</p>
+
+<h1 align="center">ai-with-trust-issues</h1>
+
+<p align="center">
+  <b>My AI has trust issues. On purpose.</b><br>
+  One AI does the work. Another one asks for proof. I make the decisions.
+</p>
+
+<p align="center">
+  <a href="#try-it">Try it</a> |
+  <a href="#how-it-works">How it works</a> |
+  <a href="#it-speaks-or-something">It speaks "or something"</a> |
+  <a href="#what-it-cannot-do">What it cannot do</a> |
+  <a href="skills/README.md">All 146 skills</a>
+</p>
+
+AI loves the word "done". I kept asking "are you sure?", and sometimes it wasn't. So I gave that question to another AI.
+
+This is my whole setup for **Claude**, **Codex** and **Hermes**: the rules they follow, who reviews the work, the checks that notice a skipped review, and skills that start when you talk the way you normally talk. Use it with a Claude subscription, a ChatGPT subscription (Codex), or both.
+
+## Try it
+
+You need Windows 11, [Git](https://git-scm.com/downloads), [Python](https://www.python.org/downloads/) 3.11 or newer, and Claude or Codex. Close your AI apps first, then run these one at a time:
+
+```powershell
+git clone https://github.com/reyowner/ai-with-trust-issues.git
+```
+
+```powershell
+cd ai-with-trust-issues
+```
+
+```powershell
+python setup.py --skills
+```
+
+It asks which subscription you have and fills in the right models. It asks before it replaces a file, keeps the old one, and asks before every download. A few steps after that are done by hand, so follow [SETUP.md](SETUP.md), which also covers a brand new device.
+
+These are my rules, written for how I work. Read [the main one](claude/CLAUDE.md) and change what doesn't fit you.
+
+## How it works
+
+1. **One AI does the work.** It is told to show proof, not only say "done".
+2. **A reviewer looks at it.** It gets my own words, the source files and the raw evidence, never the worker's opinion. It has up to 2 rounds and stops once it approves.
+3. **Still a real problem?** A second reviewer, a different model if your plan has one, gets up to 3 rounds on the open problems only.
+4. **Still not approved?** It stops and comes to me.
+
+An important claim without proof counts as an open problem. And if the AI changes files and forgets the review, an automatic check sends it back.
+
+<details>
+<summary><b>The exact review rules</b></summary>
+
+| Case | Reviewer | Rounds |
+|---|---|---|
+| Normal work | Reviewer | Up to 2, stop once approved |
+| A real problem is still open, or I ask | Second reviewer | Up to 3, on the open problems only |
+| Database, login or security work in a strict project | Second reviewer, from the start, at xhigh effort | Up to 3 |
+| Still not approved | Stop and bring it to me | |
+
+- The reviewer only reads. In Claude it has no tools to edit with. In Codex and Hermes that is an instruction, not a lock.
+- A strict project is one listed in `strict_projects` in `.ai-workbench/config.json` in your user folder.
+
+Full rules: [Claude](claude/rules/skill-router.md), [Codex](codex/AGENTS-additions.md), [Hermes](hermes/SOUL-additions.md).
+
+</details>
+
+<details>
+<summary><b>The automatic checks</b></summary>
+
+| Check | What it does |
+|---|---|
+| Review check (Claude, Codex and Hermes) | Sends the AI back if it changed files and no review was started |
+| Rule reminder (Claude) | Gives every open chat the newest reviewer rule |
+| Learning check (Claude) | Every 10 replies, saves lessons worth keeping |
+| Weekly curator (Claude) | Tidies the memory notes and writes a short report |
+| Monthly skill check (Claude) | Tells me which skills changed at their source. Never updates by itself |
+
+</details>
+
+<details>
+<summary><b>Which model does which job</b></summary>
+
+| Job | With Claude | With ChatGPT |
+|---|---|---|
+| Main worker | Opus 5.6, medium | GPT-6.2 Sol, medium |
+| Reviewer, and harder work such as debugging, planning and research | Opus 5.6, high | GPT-6.2 Sol, high |
+| Second reviewer | Fable 5.2, high | GPT-6.3 Astra, high |
+| Second reviewer, if that model is not in your plan | Opus 5.6, xhigh | GPT-6.2 Sol, xhigh |
+| Routine emails and documents | Sonnet 5.6, medium | GPT-6.1 Terra, medium |
+| Simple file lookups | Haiku 5.5, low | GPT-6 Luna, high |
+
+- The choices are in one file, [`models.json`](models.json). When new models come out, change them there and run `python setup.py` again.
+- To switch subscriptions, run `python setup.py --skills --models claude`, `chatgpt` or `both`.
+- The Claude choices come from [the benchmark research](research/claude-models-and-effort.md), December 2026. The ChatGPT models follow [OpenAI's model guide](https://developers.openai.com/codex/models); their effort levels are a judgment, not measured here.
+
+</details>
+
+## It speaks "or something"
+
+I type the way I think, so my requests come out messy. When I say "or something", "maybe" or "etc.", I usually mean I'm not sure yet.
+
+| What I type | What the AI is told to do |
+|---|---|
+| "Make the page nicer or something" | Say it back in one clear line, look at the page, recommend one thing and why, then wait for my yes |
+
+You don't have to remember commands. These five skills are my own, and they start from normal sentences:
+
+| Say something like | What starts | What it does |
+|---|---|---|
+| "Maybe something like..." or five requests in one message | [`clear-prompt`](skills/clear-prompt/SKILL.md) | Makes the request clear without adding to it, says so when an idea seems wrong, and helps decide |
+| "Are you sure?" "Check it again." | [`full-sweep`](skills/full-sweep/SKILL.md) | Checks every place the answer could be, shows proof, and says what was not covered |
+| "I want to add this to the app." "All good on my phone." | [`app-version-cycle`](skills/app-version-cycle/SKILL.md) | Mockup, my yes, build, test, one file and a short phone checklist |
+| "Are we done here?" "Can we merge it?" | [`ticket-close-out`](skills/ticket-close-out/SKILL.md) | Done, or exactly what is left and who it waits on |
+| "Get the next episode ready." | [`publish-episode`](skills/publish-episode/SKILL.md) | Paste-ready text for each platform, checked against the transcript |
+
+In Claude and Hermes they start by themselves usually, not always. If one doesn't, ask for it by name. This has not been tested in Codex yet.
+
+There are 141 more, made by other people, for code, design, games, writing and research. They are [linked, not copied](skills/README.md), and setup can download most of them from their makers. How many depends on which tools you use.
+
+## What it cannot do
+
+<img src="assets/side-eye.svg" width="120" align="right" alt="Two eyes looking sideways, not convinced.">
+
+It would be strange to ask for blind trust here, so:
+
+- **A review is not a guarantee.** The check proves a review was started, not that the review was right.
+- **It can be late.** It runs at the end of a turn, so a commit may already have happened. It can also miss unusual file edits.
+- **It can be skipped.** The AI is told to say so with a line that starts with "Review skipped:". The check also stops asking after two tries.
+- **The reviewer can share a blind spot.** It is the same model as the worker, in a separate run, so it can miss the same things. If your plan has no second model, that is true for the second reviewer too.
+- **Not tested yet:** the review check in a real Codex chat (it passed tests with made-up input), a real new device, and Mac or Linux.
+
+## What is inside
+
+| Path | What it is |
+|---|---|
+| [`SETUP.md`](SETUP.md) | The full guide, also for a new device |
+| [`setup.py`](setup.py) | Asks what you have and puts everything in place |
+| [`models.json`](models.json) | Which model does which job |
+| [`claude/`](claude), [`codex/`](codex), [`hermes/`](hermes) | Rules, reviewers and checks for each tool |
+| [`skills/`](skills/README.md) | My own skills, the readable list and the download list |
+| [`research/`](research/claude-models-and-effort.md) | The model and effort report |
+| [`tests/`](tests) | Tests for the checks and the setup |
+
+**Not here on purpose:** memory notes, chats, work and app projects, passwords and keys. They belong in a private backup, not on GitHub. Without that backup, a new device gets this general setup but not the history. See [SETUP.md](SETUP.md), step 7.
+
+## License
+
+[MIT](LICENSE) for everything in this repo. The linked skills and agents belong to their makers and keep their own licenses.
+
+<p align="center">
+  <img src="assets/asleep.svg" width="120" alt="Two eyes, closed. One opens for a moment to check."><br>
+  <sub>Resting. Still watching.</sub>
+</p>

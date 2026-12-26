@@ -1,0 +1,2296 @@
+[
+ {
+  "name": "academy-guide",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/academy-guide",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "same text as ours"
+ },
+ {
+  "name": "agents-sdk",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "cloudflare/skills",
+  "path": "skills/agents-sdk",
+  "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "algorithmic-art",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/algorithmic-art",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "same text as ours"
+ },
+ {
+  "name": "architecture-diagram",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "NousResearch/hermes-agent",
+  "path": "skills/creative/architecture-diagram",
+  "commit": "589490d613b2687f13dd3b4419cc05783afb1158",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "ask-matt",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/ask-matt",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "blocked-page-recovery",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "NousResearch/hermes-agent",
+  "path": "skills/web/blocked-page-recovery",
+  "commit": "589490d613b2687f13dd3b4419cc05783afb1158",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "brand-guidelines",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/brand-guidelines",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "same text as ours"
+ },
+ {
+  "name": "canvas-design",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/canvas-design",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "same text as ours"
+ },
+ {
+  "name": "cavecrew",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/cavecrew",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "caveman-commit",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/caveman-commit",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "same text as ours"
+ },
+ {
+  "name": "caveman-compress",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/caveman-compress",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "caveman-discover",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/caveman-discover",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "same text as ours"
+ },
+ {
+  "name": "caveman-evidence-review",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/caveman-evidence-review",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "same text as ours"
+ },
+ {
+  "name": "caveman-explore",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/caveman-explore",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "caveman-help",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/caveman-help",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "caveman-learn",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/caveman-learn",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "caveman-manage",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/caveman-manage",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "same text as ours"
+ },
+ {
+  "name": "caveman-optimize",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/caveman-optimize",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "same text as ours"
+ },
+ {
+  "name": "caveman-review",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/caveman-review",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "caveman-setup",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/caveman-setup",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "same text as ours"
+ },
+ {
+  "name": "caveman-stats",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/caveman-stats",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "caveman",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/caveman",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "claude-handoff",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/in-progress/claude-handoff",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "cloudflare-email-service",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "cloudflare/skills",
+  "path": "skills/cloudflare-email-service",
+  "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "cloudflare-one-migrations",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "cloudflare/skills",
+  "path": "skills/cloudflare-one-migrations",
+  "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "cloudflare-one",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "cloudflare/skills",
+  "path": "skills/cloudflare-one",
+  "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "cloudflare",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "cloudflare/skills",
+  "path": "skills/cloudflare",
+  "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "codebase-design",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/codebase-design",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "codebase-inspection",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "NousResearch/hermes-agent",
+  "path": "skills/software-development/codebase-inspection",
+  "commit": "589490d613b2687f13dd3b4419cc05783afb1158",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "design-md",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "NousResearch/hermes-agent",
+  "path": "optional-skills/creative/design-md",
+  "commit": "589490d613b2687f13dd3b4419cc05783afb1158",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "diagnosing-bugs",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/diagnosing-bugs",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "discernment-nudge",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/discernment-nudge",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "same text as ours"
+ },
+ {
+  "name": "doc-coauthoring",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/doc-coauthoring",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "document-to-action-items",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "NousResearch/hermes-agent",
+  "path": "skills/productivity/document-to-action-items",
+  "commit": "589490d613b2687f13dd3b4419cc05783afb1158",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "dogfood",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "NousResearch/hermes-agent",
+  "path": "skills/software-development/dogfood",
+  "commit": "589490d613b2687f13dd3b4419cc05783afb1158",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "domain-modeling",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/domain-modeling",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "durable-objects",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "cloudflare/skills",
+  "path": "skills/durable-objects",
+  "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "email-inbox-triage",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "NousResearch/hermes-agent",
+  "path": "skills/email/email-inbox-triage",
+  "commit": "589490d613b2687f13dd3b4419cc05783afb1158",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "expo-module",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "expo/skills",
+  "path": "plugins/expo/skills/expo-module",
+  "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "find-skills",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "vercel-labs/skills",
+  "path": "skills/find-skills",
+  "commit": "cf40f6eb937e8ec9212250622e95d59b276f6802",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "frontend-a11y",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "skills/frontend-a11y",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "frontend-design",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/frontend-design",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "git-guardrails-claude-code",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/misc/git-guardrails-claude-code",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "github",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "NousResearch/hermes-agent",
+  "path": "skills/software-development/github",
+  "commit": "589490d613b2687f13dd3b4419cc05783afb1158",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "godot-gdscript",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+  "path": "skills/godot/godot-gdscript",
+  "commit": "2edd54a2af7234030770e862b155057df79988be",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "godot-nodes-scenes",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+  "path": "skills/godot/godot-nodes-scenes",
+  "commit": "2edd54a2af7234030770e862b155057df79988be",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "grill-me",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/productivity/grill-me",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "grill-with-docs",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/grill-with-docs",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "grilling",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/productivity/grilling",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "grounded-citations",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "NousResearch/hermes-agent",
+  "path": "skills/research/grounded-citations",
+  "commit": "589490d613b2687f13dd3b4419cc05783afb1158",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "handoff",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/productivity/handoff",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "humanizer",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "NousResearch/hermes-agent",
+  "path": "skills/creative/humanizer",
+  "commit": "589490d613b2687f13dd3b4419cc05783afb1158",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "implement-spec",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/implement-spec",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "implement",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/implement",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "improve-codebase-architecture",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/improve-codebase-architecture",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "internal-comms",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/internal-comms",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "investigate-first",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/investigate-first",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "lean-build",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/lean-build",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "llm-wiki",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "NousResearch/hermes-agent",
+  "path": "optional-skills/research/llm-wiki",
+  "commit": "589490d613b2687f13dd3b4419cc05783afb1158",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "loop-me",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/in-progress/loop-me",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "make-interfaces-feel-better",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "skills/make-interfaces-feel-better",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "mcp-builder",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/mcp-builder",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "same text as ours"
+ },
+ {
+  "name": "meeting-action-items",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "NousResearch/hermes-agent",
+  "path": "skills/productivity/meeting-action-items",
+  "commit": "589490d613b2687f13dd3b4419cc05783afb1158",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "megacave",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/megacave",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "migrate-to-shoehorn",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/misc/migrate-to-shoehorn",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "migration",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/migration",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "opensource-pipeline",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "skills/opensource-pipeline",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "phaser4-core",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "phaserjs/skills",
+  "path": "skills/phaser4-core",
+  "commit": "85bc9b89dbc6d879ec93c51bfcfe10bb20121b8d",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "ponytail-audit",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "DietrichGebert/ponytail",
+  "path": "skills/ponytail-audit",
+  "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "ponytail-debt",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "DietrichGebert/ponytail",
+  "path": "skills/ponytail-debt",
+  "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "ponytail-gain",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "DietrichGebert/ponytail",
+  "path": "skills/ponytail-gain",
+  "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "ponytail-help",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "DietrichGebert/ponytail",
+  "path": "skills/ponytail-help",
+  "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "ponytail-review",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "DietrichGebert/ponytail",
+  "path": "skills/ponytail-review",
+  "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "ponytail",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "DietrichGebert/ponytail",
+  "path": "skills/ponytail",
+  "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "popular-web-designs",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "NousResearch/hermes-agent",
+  "path": "skills/creative/popular-web-designs",
+  "commit": "589490d613b2687f13dd3b4419cc05783afb1158",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "pr",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/pr",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "prototype",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/prototype",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "react-patterns",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "skills/react-patterns",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "react-performance",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "skills/react-performance",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "react-testing",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "skills/react-testing",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "research",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/research",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "retro",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/retro",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "reverse-engineer-anything",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "morluto/rea",
+  "path": ".cursor-plugin/skills/reverse-engineer-anything",
+  "commit": "3153327d428ee3c324ad132c379f8b5a1ac45a21",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "safe-refactor",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/safe-refactor",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "scaffold-exercises",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/misc/scaffold-exercises",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "setup-matt-pocock-skills",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/setup-matt-pocock-skills",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "setup-ts-deep-modules",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/in-progress/setup-ts-deep-modules",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "slack-gif-creator",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/slack-gif-creator",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "same text as ours"
+ },
+ {
+  "name": "supabase-postgres-patterns",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "skills/postgres-patterns",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "surgical-patch",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/surgical-patch",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "tdd",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/tdd",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "teach",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/productivity/teach",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "theme-factory",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/theme-factory",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "same text as ours"
+ },
+ {
+  "name": "threejs-react-three-fiber",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "CloudAI-X/threejs-skills",
+  "path": "skills/threejs-react-three-fiber",
+  "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "to-questionnaire",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/productivity/to-questionnaire",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "to-spec",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/to-spec",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "to-tickets",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/to-tickets",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "triage",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/triage",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "turnstile-spin",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "cloudflare/skills",
+  "path": "skills/turnstile-spin",
+  "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "typescript-patterns",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "skills/typescript-patterns",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "ultracave",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/ultracave",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "unity-csharp-scripting",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+  "path": "skills/unity/unity-csharp-scripting",
+  "commit": "2edd54a2af7234030770e862b155057df79988be",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "verify-and-stop",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "JuliusBrussee/caveman",
+  "path": "skills/verify-and-stop",
+  "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+  "note": "same text as ours"
+ },
+ {
+  "name": "wait-what",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/productivity/wait-what",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "wayfinder",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/wayfinder",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "web-artifacts-builder",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/web-artifacts-builder",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "same text as ours"
+ },
+ {
+  "name": "web-perf",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "cloudflare/skills",
+  "path": "skills/web-perf",
+  "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "webapp-testing",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/webapp-testing",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "weekly-review-planning",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "NousResearch/hermes-agent",
+  "path": "skills/productivity/weekly-review-planning",
+  "commit": "589490d613b2687f13dd3b4419cc05783afb1158",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "wizard",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/wizard",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "workers-best-practices",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "cloudflare/skills",
+  "path": "skills/workers-best-practices",
+  "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "wrangler",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "cloudflare/skills",
+  "path": "skills/wrangler",
+  "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "writing-beats",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/in-progress/writing-beats",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "writing-for-agents",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/productivity/writing-for-agents",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "writing-fragments",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/in-progress/writing-fragments",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "writing-shape",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/in-progress/writing-shape",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "same text as ours"
+ },
+ {
+  "name": "claude-api",
+  "kind": "skill",
+  "tools": [
+   "hermes"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/claude-api",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "code-review",
+  "kind": "skill",
+  "tools": [
+   "hermes"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/engineering/code-review",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "docx",
+  "kind": "skill",
+  "tools": [
+   "hermes"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/docx",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "pdf",
+  "kind": "skill",
+  "tools": [
+   "hermes"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/pdf",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "same text as ours"
+ },
+ {
+  "name": "pptx",
+  "kind": "skill",
+  "tools": [
+   "hermes"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/pptx",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "skill-creator",
+  "kind": "skill",
+  "tools": [
+   "hermes"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/skill-creator",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "same text as ours"
+ },
+ {
+  "name": "xlsx",
+  "kind": "skill",
+  "tools": [
+   "hermes"
+  ],
+  "repo": "anthropics/skills",
+  "path": "skills/xlsx",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "pdf",
+  "kind": "skill",
+  "tools": [
+   "hermes"
+  ],
+  "repo": "openai/skills",
+  "path": "skills/.curated/pdf",
+  "commit": "49f948faa9258a0c61caceaf225e179651397431",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "banner-design",
+  "kind": "skill",
+  "tools": [
+   "hermes"
+  ],
+  "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "path": ".claude/skills/banner-design",
+  "commit": "6ee57c6a2942d0ab868b022229f5a20c306e9f9a",
+  "note": "same text as ours"
+ },
+ {
+  "name": "brand",
+  "kind": "skill",
+  "tools": [
+   "hermes"
+  ],
+  "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "path": ".claude/skills/brand",
+  "commit": "6ee57c6a2942d0ab868b022229f5a20c306e9f9a",
+  "note": "same text as ours"
+ },
+ {
+  "name": "design-system",
+  "kind": "skill",
+  "tools": [
+   "hermes"
+  ],
+  "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "path": ".claude/skills/design-system",
+  "commit": "6ee57c6a2942d0ab868b022229f5a20c306e9f9a",
+  "note": "same text as ours"
+ },
+ {
+  "name": "design",
+  "kind": "skill",
+  "tools": [
+   "hermes"
+  ],
+  "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "path": "cli/assets/skills/design",
+  "commit": "6ee57c6a2942d0ab868b022229f5a20c306e9f9a",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "slides",
+  "kind": "skill",
+  "tools": [
+   "hermes"
+  ],
+  "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "path": ".claude/skills/slides",
+  "commit": "6ee57c6a2942d0ab868b022229f5a20c306e9f9a",
+  "note": "same text as ours"
+ },
+ {
+  "name": "ui-styling",
+  "kind": "skill",
+  "tools": [
+   "hermes"
+  ],
+  "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "path": "cli/assets/skills/ui-styling",
+  "commit": "6ee57c6a2942d0ab868b022229f5a20c306e9f9a",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "ui-ux-pro-max",
+  "kind": "skill",
+  "tools": [
+   "hermes"
+  ],
+  "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "path": ".claude/skills/ui-ux-pro-max",
+  "commit": "6ee57c6a2942d0ab868b022229f5a20c306e9f9a",
+  "note": "ours was changed or older; this is the original"
+ },
+ {
+  "name": "architecture",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/knowledge-work-plugins",
+  "path": "engineering/skills/architecture",
+  "commit": "2d6f7e22dd25593f0f748010430ef86f19659735",
+  "note": "from the engineering plugin"
+ },
+ {
+  "name": "deploy-checklist",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/knowledge-work-plugins",
+  "path": "engineering/skills/deploy-checklist",
+  "commit": "2d6f7e22dd25593f0f748010430ef86f19659735",
+  "note": "from the engineering plugin"
+ },
+ {
+  "name": "documentation",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/knowledge-work-plugins",
+  "path": "engineering/skills/documentation",
+  "commit": "2d6f7e22dd25593f0f748010430ef86f19659735",
+  "note": "from the engineering plugin"
+ },
+ {
+  "name": "incident-response",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/knowledge-work-plugins",
+  "path": "engineering/skills/incident-response",
+  "commit": "2d6f7e22dd25593f0f748010430ef86f19659735",
+  "note": "from the engineering plugin"
+ },
+ {
+  "name": "standup",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/knowledge-work-plugins",
+  "path": "engineering/skills/standup",
+  "commit": "2d6f7e22dd25593f0f748010430ef86f19659735",
+  "note": "from the engineering plugin"
+ },
+ {
+  "name": "system-design",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/knowledge-work-plugins",
+  "path": "engineering/skills/system-design",
+  "commit": "2d6f7e22dd25593f0f748010430ef86f19659735",
+  "note": "from the engineering plugin"
+ },
+ {
+  "name": "tech-debt",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/knowledge-work-plugins",
+  "path": "engineering/skills/tech-debt",
+  "commit": "2d6f7e22dd25593f0f748010430ef86f19659735",
+  "note": "from the engineering plugin"
+ },
+ {
+  "name": "testing-strategy",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "anthropics/knowledge-work-plugins",
+  "path": "engineering/skills/testing-strategy",
+  "commit": "2d6f7e22dd25593f0f748010430ef86f19659735",
+  "note": "from the engineering plugin"
+ },
+ {
+  "name": "code-review",
+  "kind": "skill",
+  "tools": [],
+  "repo": "anthropics/knowledge-work-plugins",
+  "path": "engineering/skills/code-review",
+  "commit": "2d6f7e22dd25593f0f748010430ef86f19659735",
+  "note": "linked only: the name can clash with a command or skill that is already there"
+ },
+ {
+  "name": "debug",
+  "kind": "skill",
+  "tools": [],
+  "repo": "anthropics/knowledge-work-plugins",
+  "path": "engineering/skills/debug",
+  "commit": "2d6f7e22dd25593f0f748010430ef86f19659735",
+  "note": "linked only: the name can clash with a command or skill that is already there"
+ },
+ {
+  "name": "setup-pre-commit",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "hermes",
+   "codex"
+  ],
+  "repo": "mattpocock/skills",
+  "path": "skills/misc/setup-pre-commit",
+  "commit": "321658273cb1d20b76026717d027d505790106d4",
+  "note": "older version: its maker has removed it since"
+ },
+ {
+  "name": "sandbox-sdk",
+  "kind": "skill",
+  "tools": [
+   "claude",
+   "codex"
+  ],
+  "repo": "cloudflare/skills",
+  "path": "skills/sandbox-sdk",
+  "commit": "22a32f5f10eedd4428b26597406804ddf43b747d",
+  "note": "older version: its maker has split it into new skills since"
+ },
+ {
+  "name": "bengali-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/bengali-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "comment-analyzer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/comment-analyzer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "commit-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/commit-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "cpp-build-resolver",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/cpp-build-resolver.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "cpp-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/cpp-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "csharp-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/csharp-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "dart-build-resolver",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/dart-build-resolver.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "database-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/database-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "django-build-resolver",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/django-build-resolver.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "django-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/django-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "fastapi-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/fastapi-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "flutter-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/flutter-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "fsharp-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/fsharp-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "gdscript-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/gdscript-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "go-build-resolver",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/go-build-resolver.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "go-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/go-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "harmonyos-app-resolver",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/harmonyos-app-resolver.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "healthcare-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/healthcare-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "homelab-architect",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/homelab-architect.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "java-build-resolver",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/java-build-resolver.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "java-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/java-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "kotlin-build-resolver",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/kotlin-build-resolver.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "kotlin-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/kotlin-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "marketing-agent",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/marketing-agent.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "mle-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/mle-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "network-architect",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/network-architect.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "network-config-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/network-config-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "network-troubleshooter",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/network-troubleshooter.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "opensource-forker",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/opensource-forker.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "opensource-packager",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/opensource-packager.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "opensource-sanitizer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/opensource-sanitizer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "php-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/php-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "pr-test-analyzer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/pr-test-analyzer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "python-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/python-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "pytorch-build-resolver",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/pytorch-build-resolver.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "rag-pipeline-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/rag-pipeline-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "ruby-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/ruby-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "rust-build-resolver",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/rust-build-resolver.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "rust-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/rust-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "security-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/security-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "seo-specialist",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/seo-specialist.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "silent-failure-hunter",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/silent-failure-hunter.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "spec-miner",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/spec-miner.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "swift-build-resolver",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/swift-build-resolver.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "swift-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/swift-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ },
+ {
+  "name": "vue-reviewer",
+  "kind": "agent",
+  "tools": [
+   "claude"
+  ],
+  "repo": "affaan-m/ECC",
+  "path": "agents/vue-reviewer.md",
+  "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+  "note": "ours was changed; this is the original"
+ }
+]

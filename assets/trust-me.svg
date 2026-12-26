@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" role="img" aria-label="Small eyes say: it works, trust me. Big eyes narrow and say: show me. The small eyes show proof, and the big eyes open and say: okay, your call.">
+<style>
+text{font-family:"Gill Sans","Gill Sans MT",Candara,"Segoe UI",sans-serif;font-size:42px;font-weight:700;word-spacing:6px;fill:#10201A;text-anchor:middle}
+.w{animation:w 10s infinite ease-in-out}.r{transform:translate(-40px,22px);animation:r 10s infinite ease-in-out}.lid{animation:lid 10s infinite ease-in-out}
+.t1{animation:t1 10s infinite}.t2{animation:t2 10s infinite}.t3{opacity:0;animation:t3 10s infinite}.t4{opacity:0;animation:t4 10s infinite}
+@keyframes w{0%,30%{transform:translate(18px,-8px)}36%,40%{transform:translate(-18px,6px)}46%,52%{transform:translate(18px,6px)}58%,100%{transform:translate(18px,-8px)}}
+@keyframes r{0%,12%{transform:translate(30px,-10px)}20%,74%{transform:translate(-40px,22px)}82%,95%{transform:translate(0,0)}100%{transform:translate(30px,-10px)}}
+@keyframes lid{0%,18%{transform:translateY(-130px)}25%,62%{transform:none}70%,100%{transform:translateY(-130px)}}
+@keyframes t1{0%,3%{opacity:0}5%,50%{opacity:1}52%,100%{opacity:0}}
+@keyframes t2{0%,26%{opacity:0}28%,50%{opacity:1}52%,100%{opacity:0}}
+@keyframes t3{0%,53%{opacity:0}55%,96%{opacity:1}100%{opacity:0}}
+@keyframes t4{0%,69%{opacity:0}71%,96%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.w,.r,.lid,.t1,.t2,.t3,.t4{animation:none}}
+</style>
+<defs><clipPath id="e"><circle cx="595" cy="160" r="105"/><circle cx="815" cy="160" r="105"/></clipPath></defs>
+<rect width="1000" height="420" rx="18" fill="#4CC38A"/>
+<circle cx="166" cy="205" r="60" fill="#fff"/><circle cx="294" cy="205" r="60" fill="#fff"/>
+<g class="w" fill="#10201A"><circle cx="166" cy="205" r="26"/><circle cx="294" cy="205" r="26"/></g>
+<circle cx="595" cy="160" r="105" fill="#fff"/><circle cx="815" cy="160" r="105" fill="#fff"/>
+<g class="r" fill="#10201A"><circle cx="595" cy="160" r="46"/><circle cx="815" cy="160" r="46"/></g>
+<g clip-path="url(#e)"><g class="lid" fill="#2B8F61"><path d="M480 20H705V178L480 128z"/><path d="M705 20H930V128L705 178z"/></g></g>
+<text class="t1" x="230" y="355">It works. Trust me.</text><text class="t2" x="705" y="355">Show me.</text>
+<text class="t3" x="230" y="355">Here is the proof.</text><text class="t4" x="705" y="355">Okay. Your call, human.</text>
+</svg>

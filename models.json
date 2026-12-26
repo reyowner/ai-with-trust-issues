@@ -1,0 +1,21 @@
+{
+  "_help": "Which model does which job. setup.py fills these into the rules. When new models come out, change them here and run setup.py again. Ids are the names the tools use.",
+  "claude": {
+    "provider": "anthropic",
+    "main": {"name": "Opus 5.6", "id": "claude-opus-5-6", "effort": "medium"},
+    "reviewer": {"name": "Opus 5.6", "id": "claude-opus-5-6", "effort": "high"},
+    "second": {"name": "Fable 5.2", "id": "claude-fable-5-2", "effort": "high", "strict_effort": "xhigh"},
+    "second_without_access": {"name": "Opus 5.6", "id": "claude-opus-5-6", "effort": "xhigh", "strict_effort": "xhigh"},
+    "routine": {"name": "Sonnet 5.6", "id": "claude-sonnet-5-6", "effort": "medium"},
+    "lookup": {"name": "Haiku 5.5", "id": "claude-haiku-5-5", "effort": "low"}
+  },
+  "chatgpt": {
+    "provider": "openai-codex",
+    "main": {"name": "GPT-6.2 Sol", "id": "gpt-6.2-sol", "effort": "medium"},
+    "reviewer": {"name": "GPT-6.2 Sol", "id": "gpt-6.2-sol", "effort": "high"},
+    "second": {"name": "GPT-6.3 Astra", "id": "gpt-6.3-astra", "effort": "high", "strict_effort": "xhigh"},
+    "second_without_access": {"name": "GPT-6.2 Sol", "id": "gpt-6.2-sol", "effort": "xhigh", "strict_effort": "xhigh"},
+    "routine": {"name": "GPT-6.1 Terra", "id": "gpt-6.1-terra", "effort": "medium"},
+    "lookup": {"name": "GPT-6 Luna", "id": "gpt-6-luna", "effort": "high"}
+  }
+}

@@ -1,0 +1,5 @@
+name: review-gate
+version: 1.0.0
+description: "Keeps a turn that edited files going until the reviewer in SOUL.md was started."
+provides_tools: []
+provides_hooks: [post_tool_call, pre_verify]

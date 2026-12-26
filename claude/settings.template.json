@@ -1,0 +1,55 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(supabase migration repair *)",
+      "PowerShell(supabase migration repair *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "PowerShell(git push *)",
+      "Bash(gh pr merge *)",
+      "PowerShell(gh pr merge *)",
+      "Bash(supabase db push *)",
+      "PowerShell(supabase db push *)"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{PYTHON}}",
+            "args": [
+              "{{HOME}}/.claude/learning/scripts/correction_catcher.py"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{PYTHON}}",
+            "args": [
+              "{{HOME}}/.claude/learning/scripts/learning_check.py"
+            ],
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "{{PYTHON}}",
+            "args": [
+              "{{HOME}}/.claude/learning/scripts/review_gate.py"
+            ],
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  },
+  "alwaysThinkingEnabled": true
+}

@@ -1,0 +1,26 @@
+# Advisor presets for /moa in Hermes. The advisor advises once per message; {{MAIN}} does the work.
+# setup.py writes a filled-in copy to ~/.ai-workbench/hermes-moa-presets.yaml.
+moa:
+  default_preset: reviewer
+  privacy_filter: display
+  presets:
+    reviewer:
+      reference_models:
+        - provider: {{PROVIDER}}
+          model: {{REVIEWER_ID}}
+          reasoning_effort: {{REVIEWER_EFFORT}}
+      aggregator:
+        provider: {{PROVIDER}}
+        model: {{MAIN_ID}}
+      fanout: user_turn
+      enabled: true
+    second-reviewer:
+      reference_models:
+        - provider: {{PROVIDER}}
+          model: {{SECOND_ID}}
+          reasoning_effort: {{SECOND_EFFORT}}
+      aggregator:
+        provider: {{PROVIDER}}
+        model: {{MAIN_ID}}
+      fanout: user_turn
+      enabled: true

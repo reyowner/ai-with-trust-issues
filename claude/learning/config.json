@@ -1,0 +1,6 @@
+{
+  "learning_check_every_n_replies": 10,
+  "correction_catcher_enabled": true,
+  "learning_check_enabled": true,
+  "_help": "Create an empty file named PAUSED here to pause learning, or REVIEW_GATE_OFF to turn off the review check."
+}

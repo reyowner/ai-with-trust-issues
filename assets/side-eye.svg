@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" role="img" aria-label="Two eyes looking sideways, not convinced.">
+<style>
+.p{transform:translate(-20px,9px);animation:p 8s infinite ease-in-out}
+@keyframes p{0%,42%{transform:translate(-20px,9px)}50%,88%{transform:translate(20px,9px)}96%,100%{transform:translate(-20px,9px)}}
+@media (prefers-reduced-motion:reduce){.p{animation:none}}
+</style>
+<defs><clipPath id="e"><circle cx="65" cy="60" r="44"/><circle cx="175" cy="60" r="44"/></clipPath></defs>
+<rect width="240" height="120" rx="60" fill="#4CC38A"/>
+<circle cx="65" cy="60" r="44" fill="#fff"/><circle cx="175" cy="60" r="44" fill="#fff"/>
+<g class="p" fill="#10201A"><circle cx="65" cy="60" r="19"/><circle cx="175" cy="60" r="19"/></g>
+<path clip-path="url(#e)" d="M10 0H120V66L10 46zM120 0H230V46L120 66z" fill="#2B8F61"/>
+</svg>
