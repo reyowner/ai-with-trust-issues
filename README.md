@@ -23,19 +23,21 @@ This is my whole setup for **Claude**, **Codex** and **Hermes**: the rules they 
 
 ## Try it
 
-You need Windows 11, [Git](https://git-scm.com/downloads), [Python](https://www.python.org/downloads/) 3.11 or newer, and Claude or Codex. Close your AI apps first, then run these one at a time:
+You need Windows 11, a Mac or Linux, [Git](https://git-scm.com/downloads), [Python](https://www.python.org/downloads/) 3.11 or newer, and Claude or Codex. Close your AI apps first, then run these one at a time:
 
-```powershell
+```shell
 git clone https://github.com/reyowner/ai-with-trust-issues.git
 ```
 
-```powershell
+```shell
 cd ai-with-trust-issues
 ```
 
-```powershell
+```shell
 python setup.py --skills
 ```
+
+On a Mac or Linux, type `python3` instead of `python`, here and everywhere else in the guides.
 
 It asks which subscription you have and fills in the right models. It asks before it replaces a file, keeps the old one, and asks before every download. A few steps after that are done by hand, so follow [SETUP.md](SETUP.md), which also covers a brand new device.
 
@@ -130,7 +132,7 @@ It would be strange to ask for blind trust here, so:
 - **It can be late.** It runs at the end of a turn, so a commit may already have happened. It can also miss unusual file edits.
 - **It can be skipped.** The AI is told to say so with a line that starts with "Review skipped:". The check also stops asking after two tries.
 - **The reviewer can share a blind spot.** It is the same model as the worker, in a separate run, so it can miss the same things. If your plan has no second model, that is true for the second reviewer too.
-- **Not tested yet:** the review check in a real Codex chat (it passed tests with made-up input), a real new device, and Mac or Linux.
+- **Not tested yet:** the review check in a real Codex chat (it passed tests with made-up input), and a real new device. On Mac and Linux, setup and its tests run automatically on GitHub's machines, but nobody has used it there with the real apps yet.
 
 ## What is inside
 
@@ -142,7 +144,7 @@ It would be strange to ask for blind trust here, so:
 | [`claude/`](claude), [`codex/`](codex), [`hermes/`](hermes) | Rules, reviewers and checks for each tool |
 | [`skills/`](skills/README.md) | My own skills, the readable list and the download list |
 | [`research/`](research/claude-models-and-effort.md) | The model and effort report |
-| [`tests/`](tests) | Tests for the checks and the setup |
+| [`tests/`](tests) | Tests for the checks and the setup. They run on Windows, Mac and Linux after every push |
 
 **Not here on purpose:** memory notes, chats, work and app projects, passwords and keys. They belong in a private backup, not on GitHub. Without that backup, a new device gets this general setup but not the history. See [SETUP.md](SETUP.md), step 7.
 

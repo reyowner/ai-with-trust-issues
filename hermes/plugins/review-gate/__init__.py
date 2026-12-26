@@ -11,8 +11,8 @@ import re
 
 CONFIG = pathlib.Path.home() / ".ai-workbench" / "config.json"  # written by setup.py: models and strict projects
 EDIT_TOOLS = {"write_file", "patch"}
-# Briefs, results and scratch files.
-IGNORED = re.compile(r"[\\/](memories|temp|tmp)[\\/]", re.I)
+# Briefs, results and scratch files. var/folders is where a Mac keeps its temporary files.
+IGNORED = re.compile(r"[\\/](memories|temp|tmp|var[\\/]folders)[\\/]", re.I)
 # Database, login and security work in a strict project needs the second reviewer.
 SENSITIVE = re.compile(r"supabase[\\/]migrations|[\\/][\w-]*(auth|login|security|rls)[^\\/]*", re.I)
 RUN = re.compile(r"\bhermes(?:\.exe)?\b.*\bchat\b(?=.*(?:-m|--model)[ =](\S+))(?=.*--reasoning[ =](\w+))", re.S)

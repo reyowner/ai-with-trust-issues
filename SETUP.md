@@ -1,13 +1,22 @@
 # Set up a new device
 
-Written for Windows 11. Takes about an hour, mostly installing and signing in.
+For Windows 11, Mac and Linux. Takes about an hour, mostly installing and signing in.
+
+It was made on Windows. On Mac and Linux, setup and its tests run automatically on GitHub's machines, but nobody has used it there with the real apps yet.
+
+**On a Mac or Linux:**
+
+- Type `python3` where this guide says `python`. Check it first with `python3 --version`. The one that comes with the system is often older than 3.11, for example on a Mac or Ubuntu 22.04. Then install a newer one and use its name, such as `python3.13`.
+- Don't use `sudo` for setup. It would put the files in the wrong user folder.
+- After you update Python, run setup again, because the checks remember where Python is.
+- The Claude desktop app for Linux is a [beta for Ubuntu and Debian](https://code.claude.com/docs/en/desktop-linux).
 
 ## 1. Install the programs
 
 | Needed for | Programs |
 |---|---|
 | Your AI, one or both | [Claude desktop app](https://claude.com/download), or [Codex](https://developers.openai.com/codex) for ChatGPT |
-| Everything | [Git](https://git-scm.com/downloads), [Python](https://www.python.org/downloads/) 3.11 or newer (tick "Add to PATH") |
+| Everything | [Git](https://git-scm.com/downloads), [Python](https://www.python.org/downloads/) 3.11 or newer (on Windows, tick "Add to PATH") |
 | Skills and the monthly check | [GitHub CLI](https://cli.github.com) |
 | Hermes | [Hermes Agent](https://github.com/NousResearch/hermes-agent) |
 | Web projects | [Node.js](https://nodejs.org) (LTS), [Docker Desktop](https://www.docker.com/products/docker-desktop/), [Supabase CLI](https://supabase.com/docs/guides/local-development) |
@@ -26,11 +35,11 @@ If you use more than one GitHub account, check which one is active with `gh auth
 
 ## 3. Get this repo
 
-```powershell
+```shell
 git clone https://github.com/reyowner/ai-with-trust-issues.git
 ```
 
-```powershell
+```shell
 cd ai-with-trust-issues
 ```
 
@@ -38,7 +47,7 @@ cd ai-with-trust-issues
 
 Close Claude, Codex and Hermes first.
 
-```powershell
+```shell
 python setup.py --skills
 ```
 
@@ -61,7 +70,7 @@ Hermes archives skills it wrote itself after 30 unused days. Protect one you wan
 ### Codex
 
 1. In the model picker, choose GPT-6.2 Sol and medium effort.
-2. Codex does not run a new hook until you trust it. In the Codex command line, type `/hooks`; in the app, look for "Review hooks" or Settings, Hooks. Read the four `review_check.py` entries and trust them. Until then the automatic review check is off.
+2. Codex does not run a new hook until you trust it. In the Codex command line, type `/hooks`; in the app, look for "Review hooks" or Settings, Hooks. Read the four `review_check.py` entries and trust them. Until then the automatic review check is off. If setup changes them later, Codex asks you to trust them again.
 
 The learning check, the weekly curator and the monthly skill check are for Claude only.
 
@@ -78,7 +87,7 @@ The learning check, the weekly curator and the monthly skill check are for Claud
 3. **Connectors:** reconnect the services you use, such as Gmail, Google Calendar, Google Drive, Linear and Supabase, in the app's settings.
 4. Build the source list for the monthly check (needs `gh`):
 
-```powershell
+```shell
 python "$HOME/.claude/learning/scripts/skill_update_check.py" --build
 ```
 
@@ -87,9 +96,9 @@ python "$HOME/.claude/learning/scripts/skill_update_check.py" --build
 Memory notes, chats, edited skills, projects' private data and keys are not in this repo. If you made a backup on the old device:
 
 1. Close Claude and Hermes, then restore the files.
-2. Always run this next. It asks for the old user folder and the old Python path. To find them, open the restored `.claude/settings.json` in your user folder and look under `hooks`:
+2. Always run this next. It works between two devices of the same kind, for example Windows to Windows. From Windows to a Mac or Linux, run setup fresh and copy only your notes and skills by hand. It asks for the old user folder and the old Python path. To find them, open the restored `.claude/settings.json` in your user folder and look under `hooks`:
 
-```powershell
+```shell
 python setup.py --fix-paths
 ```
 
@@ -100,11 +109,11 @@ python setup.py --fix-paths
 
 ## 8. Check that it works
 
-```powershell
+```shell
 python tests/test_review_checks.py
 ```
 
-```powershell
+```shell
 python tests/test_setup.py
 ```
 
@@ -114,7 +123,7 @@ Both should end with `ALL PASSED`. Then open a new chat in each tool and ask: "W
 
 Edit `models.json`, or switch subscriptions, then run setup again. It updates the rules, the reviewers and the checks together:
 
-```powershell
+```shell
 python setup.py --skills --models both
 ```
 
