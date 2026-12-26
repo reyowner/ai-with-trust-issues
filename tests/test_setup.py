@@ -6,6 +6,8 @@ import importlib.util
 import json
 import os
 import pathlib
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -22,19 +24,27 @@ def check(name, ok):
     print("ok  " if ok else "FAIL", name)
 
 
-def setup(home, *args, stdin=""):
-    env = {**os.environ, "USERPROFILE": str(home), "LOCALAPPDATA": str(home / "AppData" / "Local"), "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"}
-    r = subprocess.run([sys.executable, str(ROOT / "setup.py"), *args], env=env, input=stdin, capture_output=True, text=True, encoding="utf-8")
+def hermes_dir(home):
+    return home / "AppData" / "Local" / "hermes" if sys.platform == "win32" else home / ".hermes"
+
+
+def setup(home, *args, stdin="", root=ROOT):
+    # HOME is the user folder on Mac and Linux, USERPROFILE on Windows. Without both, the test would change your real files.
+    env = {**{k: v for k, v in os.environ.items() if k != "HERMES_HOME"}, "HOME": str(home), "USERPROFILE": str(home), "LOCALAPPDATA": str(home / "AppData" / "Local"), "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+    r = subprocess.run([sys.executable, str(root / "setup.py"), *args], env=env, input=stdin, capture_output=True, text=True, encoding="utf-8")
     if r.returncode:
         print(r.stdout[-800:], r.stderr[-800:])
+    outside = [l for l in r.stdout.split("\n") if re.match(r"(written|same|kept|skipped) ", l) and str(home) not in l]
+    if outside:
+        raise SystemExit("STOP, setup touched something outside the test folder: " + outside[0])
     return r, env
 
 
 def new_home(tmp, name, hermes=True):
     home = pathlib.Path(tmp) / name / "Test Person"
-    (home / "AppData" / "Local" / "hermes").mkdir(parents=True)
+    hermes_dir(home).mkdir(parents=True)
     if hermes:
-        (home / "AppData" / "Local" / "hermes" / "config.yaml").write_text("a: 1\n", encoding="utf-8")
+        (hermes_dir(home) / "config.yaml").write_text("a: 1\n", encoding="utf-8")
     return home
 
 
@@ -74,17 +84,25 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         rules = "".join(p.read_text(encoding="utf-8") for p in home.rglob("*") if p.is_file() and p.suffix in (".md", ".toml"))
         other = ("GPT-6", "gpt-6") if sub == "claude" else ("Opus", "Fable", "claude-opus", "claude-fable")
         check(f"{name}: no models of the other company, nothing left unfilled", not any(o in rules for o in other) and "{{" not in rules)
-        spec = importlib.util.spec_from_file_location("plug", home / "AppData" / "Local" / "hermes" / "plugins" / "review-gate" / "__init__.py")
+        spec = importlib.util.spec_from_file_location("plug", hermes_dir(home) / "plugins" / "review-gate" / "__init__.py")
         plug = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(plug)
         plug.CONFIG = home / ".ai-workbench" / "config.json"
         run = lambda m, e: plug.reviewer_kind(f"hermes chat --oneshot -Q --query-file b.md -m {m} --provider {cfg['hermes_models'] and 'x'} --reasoning {e} > r.md 2>&1")
         check(f"{name}: Hermes check knows both reviewers", (run(first_id, "high"), run(second_id, effort), run(first_id, "medium"), run("some-other-model", "high")) == ("reviewer", "second", "", ""))
         own = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md"))
-        places = [home / "AppData" / "Local" / "hermes" / "skills" / "productivity", home / (".claude" if sub == "claude" else ".agents") / "skills"]
+        places = [hermes_dir(home) / "skills" / "productivity", home / (".claude" if sub == "claude" else ".agents") / "skills"]
         check(f"{name}: all {len(own)} own skills in both tools", len(own) == 5 and all((p / s / "SKILL.md").exists() for p in places for s in own))
         again, _ = setup(home, "--yes")
         check(f"{name}: second run changes nothing", "written" not in again.stdout.replace("written   " + str(home / ".ai-workbench" / "config.json"), ""))
+
+    copy = pathlib.Path(tmp) / "opened-in-finder"
+    shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+    for folder in ("claude", "claude/agents", "hermes/plugins/review-gate"):
+        (copy / folder / ".DS_Store").write_bytes(b"\x00\x00\x00\x01Bud1\x80\xff")
+    home = new_home(tmp, "finder")
+    r, _ = setup(home, "--yes", "--models", "claude", "--second", "yes", root=copy)
+    check("hidden files a Mac leaves in folders are ignored", r.returncode == 0 and not list(home.rglob(".DS_Store")))
 
     home = new_home(tmp, "switch", hermes=False)
     (home / ".codex").mkdir()
@@ -102,6 +120,15 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     check("switching to both keeps strict projects", cfg["strict_projects"] == ["strict-app"] and (home / ".claude" / "CLAUDE.md").exists())
     hooks = json.loads((home / ".codex" / "hooks.json").read_text(encoding="utf-8"))["hooks"]["Stop"]
     check("Codex hook is added only once", json.dumps(hooks).count("review_check.py") == 1)
+
+    start = subprocess.run(hooks[-1]["hooks"][0]["command"], shell=True, env=env, input=json.dumps({"session_id": "z", "hook_event_name": "Stop", "cwd": "/x"}), capture_output=True, text=True, encoding="utf-8")
+    check("Codex can start the saved command on this system", start.returncode == 0 and start.stdout.strip().startswith("{"))
+    saved = json.loads((home / ".claude" / "settings.json").read_text(encoding="utf-8"))["hooks"]
+    runs = [subprocess.run([h["command"], *h["args"]], env=env, input="{}", capture_output=True, text=True, encoding="utf-8").returncode for g in saved.values() for x in g for h in x["hooks"]]
+    check("Claude can start the three saved commands on this system", runs == [0, 0, 0])
+    look = "import runpy, sys; print(runpy.run_path(sys.argv[1])['HERMES'])"
+    found = subprocess.run([sys.executable, "-c", look, str(home / ".claude" / "learning" / "scripts" / "skill_update_check.py")], env=env, capture_output=True, text=True, encoding="utf-8")
+    check("monthly check finds the Hermes skills folder", found.stdout.strip() == str(hermes_dir(home) / "skills"))
 
     stop = lambda s, text="done", **k: hook(home, env, s, "Stop", last_assistant_message=text, **k).get("decision") == "block"
     check("codex: question only", not stop("a"))

@@ -1,0 +1,35 @@
+# Runs the tests on real Windows, Mac and Linux machines, so support for each is checked and not assumed.
+name: tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"  # the oldest version we support
+      - name: Review checks
+        run: python -X utf8 tests/test_review_checks.py
+      - name: Setup in a test folder
+        run: python -X utf8 tests/test_setup.py
+      - name: Real setup on this throwaway machine
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then HERMES="$LOCALAPPDATA/hermes"; else HERMES="$HOME/.hermes"; fi
+          mkdir -p "$HERMES" && echo "a: 1" > "$HERMES/config.yaml"
+          python -X utf8 setup.py --models both --second yes --hermes claude --yes
+          ls "$HOME/.claude/CLAUDE.md" "$HOME/.codex/hooks.json" "$HERMES/SOUL.md" "$HERMES/plugins/review-gate/__init__.py"

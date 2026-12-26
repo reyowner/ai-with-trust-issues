@@ -1,4 +1,4 @@
-"""Set up the workbench on this device. Run: python setup.py   (Windows, Python 3.11 or newer)
+"""Set up the workbench on this device. Run: python setup.py   (Python 3.11 or newer; on Mac and Linux: python3 setup.py)
 
 It asks which subscription you have (Claude, ChatGPT or both), fills the matching models from models.json
 into the rules, and copies everything to where Claude, Codex and Hermes read it. It never overwrites
@@ -8,10 +8,10 @@ silently: it asks first and keeps the old file next to the new one. Nothing is d
   python setup.py                          set up, or refresh after changing models.json
   python setup.py --models chatgpt         switch: claude, chatgpt or both
   python setup.py --skills                 also offer to download the listed skills and agents
-  python setup.py --fix-paths              after restoring a private backup from another device: replace the
+  python setup.py --fix-paths              after restoring a private backup from another device of the same kind: replace the
                                            old user folder and Python path in the restored files
 Answers without questions: --second yes|no (can you use the second model, Fable or Astra?), --hermes claude|chatgpt, --yes
-Options for tests: --home, --localappdata, --python, --old-home, --old-python
+Options for tests: --home, --hermes-home, --python, --old-home, --old-python
 """
 import argparse
 import datetime
@@ -19,6 +19,7 @@ import json
 import os
 import pathlib
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,15 @@ STAMP = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
 MARKS = ("<!-- workbench:start -->", "<!-- workbench:end -->")
 SKIPPED = []  # files the user chose to keep, so they can still hold older rules or models
 LABEL = {"claude": "Claude", "chatgpt": "ChatGPT/Codex"}
+
+
+def hermes_folder():
+    """Where Hermes keeps its files: the same rule Hermes itself uses."""
+    if os.environ.get("HERMES_HOME", "").strip():
+        return pathlib.Path(os.environ["HERMES_HOME"].strip()).expanduser()
+    if sys.platform == "win32":
+        return pathlib.Path(os.environ.get("LOCALAPPDATA") or pathlib.Path.home() / "AppData" / "Local") / "hermes"
+    return pathlib.Path.home() / ".hermes"
 
 
 def fwd(path):
@@ -112,7 +122,7 @@ def roles(models, sub, second):
 
 
 def filler(a, m, agents_dir):
-    values = {"{{HOME}}": fwd(a.home), "{{LOCALAPPDATA}}": fwd(a.localappdata), "{{PYTHON}}": fwd(a.python),
+    values = {"{{HOME}}": fwd(a.home), "{{HERMES}}": fwd(a.hermes_home), "{{PYTHON}}": fwd(a.python),
               "{{AGENTS_DIR}}": agents_dir, "{{PROVIDER}}": m["provider"], "{{SECOND_STRICT_EFFORT}}": m["second"]["strict_effort"]}
     for key in ("main", "reviewer", "second", "routine", "lookup"):
         up = key.upper()
@@ -139,6 +149,11 @@ def add_hooks(current, ours):
         current["hooks"][event] = [g for g in have if g["hooks"]] + groups
 
 
+def visible(files):
+    """Leave out hidden files, such as the .DS_Store a Mac puts in folders you open."""
+    return sorted(f for f in files if not f.name.startswith("."))
+
+
 def own_skills():
     """The skills that are written in this repo, not linked."""
     return sorted((HERE / "skills").glob("*/SKILL.md"))
@@ -151,7 +166,7 @@ def put_skills(folder, read, yes):
 
 def install_claude(a, read):
     claude = a.home / ".claude"
-    for src in sorted((HERE / "claude").rglob("*")):
+    for src in visible((HERE / "claude").rglob("*")):
         target = claude / src.relative_to(HERE / "claude")
         if src.name == "config.json" and target.exists():
             print("kept     ", target)  # your own choices
@@ -199,16 +214,20 @@ def install_codex(a, read, strict_effort):
     put(work / "review_check.py", read(HERE / "codex" / "review_check.py"), a.yes)
     put(work / "review_gate.py", read(HERE / "claude" / "learning" / "scripts" / "review_gate.py"), a.yes)
     current = load(codex / "hooks.json")
-    # "python" and not the full path: a command that starts with a quoted path fails in PowerShell.
-    hook = {"type": "command", "command": f'python -X utf8 "{fwd(work / "review_check.py")}"', "timeout": 20}
+    script = fwd(work / "review_check.py")
+    if sys.platform == "win32":  # "python" and not the full path: a command that starts with a quoted path fails in PowerShell
+        command = f'python -X utf8 "{script}"'
+    else:  # the full path, because many Macs and Linux computers have no command called "python"
+        command = f"{shlex.quote(str(a.python))} -X utf8 {shlex.quote(script)}"
+    hook = {"type": "command", "command": command, "timeout": 20}
     add_hooks(current, {event: [{"hooks": [hook]}] for event in ("PostToolUse", "SubagentStart", "SubagentStop", "Stop")})
     put(codex / "hooks.json", json.dumps(current, indent=2, ensure_ascii=False) + "\n", a.yes)
     put_skills(a.home / ".agents" / "skills", read, a.yes)
 
 
 def install_hermes(a, read):
-    hermes = a.localappdata / "hermes"
-    for src in sorted((HERE / "hermes" / "plugins" / "review-gate").glob("*.*")):
+    hermes = a.hermes_home
+    for src in visible((HERE / "hermes" / "plugins" / "review-gate").glob("*.*")):
         put(hermes / "plugins" / "review-gate" / src.name, read(src), a.yes)
     put_skills(hermes / "skills" / "productivity", read, a.yes)
     put(a.home / ".ai-workbench" / "hermes-moa-presets.yaml", read(HERE / "hermes" / "moa-presets.yaml"), a.yes)
@@ -227,7 +246,7 @@ def install(a):
         install_claude(a, filler(a, use["claude"], agents_dir))
     if "chatgpt" in use:
         install_codex(a, filler(a, use["chatgpt"], agents_dir), use["chatgpt"]["second"]["strict_effort"])
-    hermes = (a.localappdata / "hermes" / "config.yaml").exists()
+    hermes = (a.hermes_home / "config.yaml").exists()
     if hermes:
         install_hermes(a, filler(a, use[c["hermes_provider"]], agents_dir))
     print("\nModels now in use")
@@ -255,7 +274,7 @@ def download_skills(a, c):
     """Get the listed skills and agents from their makers. Existing ones are never replaced."""
     items = json.loads((HERE / "skills" / "sources.json").read_text(encoding="utf-8"))
     has_claude, has_codex = ("claude" in c["subscriptions"]), ("chatgpt" in c["subscriptions"])
-    has_hermes = (a.localappdata / "hermes" / "config.yaml").exists()
+    has_hermes = (a.hermes_home / "config.yaml").exists()
     by_repo = {}
     for item in items:
         places = []
@@ -264,7 +283,7 @@ def download_skills(a, c):
         else:
             places += [a.home / ".claude" / "skills"] if has_claude and "claude" in item["tools"] else []
             places += [a.home / ".agents" / "skills"] if has_codex and "codex" in item["tools"] else []
-            places += [a.localappdata / "hermes" / "skills" / "workbench-imports"] if has_hermes and "hermes" in item["tools"] else []
+            places += [a.hermes_home / "skills" / "workbench-imports"] if has_hermes and "hermes" in item["tools"] else []
         name = item["name"] + (".md" if item["kind"] == "agent" else "")
         targets = [p / name for p in places if not (p / name).exists()]
         if targets:
@@ -307,7 +326,7 @@ def fix_paths(a):
     old_home = (a.old_home or answer("User folder on the OLD device, for example C:/Users/old-name: ")).strip().rstrip("\\/")
     old_python = (a.old_python if a.old_python is not None else answer("Python path on the OLD device (Enter to skip): ")).strip()
     pairs = [(o, n) for o, n in ((old_home, a.home), (old_python, a.python)) if o]
-    files = [a.home / ".claude" / "settings.json", a.home / ".codex" / "hooks.json", a.localappdata / "hermes" / "config.yaml"]
+    files = [a.home / ".claude" / "settings.json", a.home / ".codex" / "hooks.json", a.hermes_home / "config.yaml"]
     files += (a.home / ".claude" / "scheduled-tasks").glob("*/SKILL.md")
     for f in files:
         if not f.exists():
@@ -325,6 +344,8 @@ def fix_paths(a):
 
 
 def main():
+    if sys.version_info < (3, 11):
+        sys.exit(f"This needs Python 3.11 or newer. You started it with {sys.version.split()[0]}. Get a newer one from https://www.python.org/downloads/")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--models", choices=["claude", "chatgpt", "both"])
     p.add_argument("--second", choices=["yes", "no"])
@@ -333,7 +354,7 @@ def main():
     p.add_argument("--fix-paths", action="store_true")
     p.add_argument("--yes", action="store_true")
     p.add_argument("--home", type=pathlib.Path, default=pathlib.Path.home())
-    p.add_argument("--localappdata", type=pathlib.Path, default=pathlib.Path(os.environ.get("LOCALAPPDATA", "")))
+    p.add_argument("--hermes-home", type=pathlib.Path, default=hermes_folder())
     p.add_argument("--python", default=sys.executable)
     p.add_argument("--old-home")
     p.add_argument("--old-python")

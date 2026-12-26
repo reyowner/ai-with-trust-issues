@@ -72,6 +72,7 @@ h("opus high",[E1,("terminal",{"command":R.replace("xhigh","high")})],0)
 h("fable high",[E1,("terminal",{"command":R.replace("opus-5-6","fable-5-2").replace("xhigh","high")})],0)
 h("skip line",[E1],0,final="Fixed it.\nReview skipped: one-word typo");h("stops asking",[E1],0,attempt=2)
 h("scratch file only",[("write_file",{"path":"C:/a/temp/b.md"})],0,paths=("C:/a/temp/b.md",))
+h("scratch file on a Mac",[("write_file",{"path":"/var/folders/ab/cd/T/b.md"})],0,paths=("/var/folders/ab/cd/T/b.md",))
 I="C:\\code\\work\\strict-app\\"
 h("project under a folder called work",[("write_file",{"path":I+"src\\a.ts"})],1,paths=(I+"src\\a.ts",))
 M=I+"supabase\\migrations\\1.sql"
@@ -79,4 +80,4 @@ h("strict project migration, opus only",[("write_file",{"path":M}),RV],1,paths=(
 h("strict project migration, fable",[("write_file",{"path":M}),("terminal",{"command":R.replace("opus-5-6","fable-5-2")})],0,paths=(M,))
 L=I+"supabase\\functions\\member-login\\index.ts"
 h("strict project login folder, opus only",[("write_file",{"path":L}),RV],1,paths=(L,))
-print("FAILED" if bad else "ALL PASSED",len(cases)+13)
+print("FAILED" if bad else "ALL PASSED",len(cases)+14)

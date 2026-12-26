@@ -12,7 +12,18 @@ import base64, collections, difflib, glob, hashlib, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
 HOME = os.path.expanduser("~")
-HERMES = os.path.join(os.environ["LOCALAPPDATA"], "hermes", "skills")
+
+
+def hermes_folder():
+    """Where Hermes keeps its files: the same rule Hermes itself uses."""
+    if os.environ.get("HERMES_HOME", "").strip():
+        return os.path.expanduser(os.environ["HERMES_HOME"].strip())
+    if sys.platform == "win32":
+        return os.path.join(os.environ.get("LOCALAPPDATA") or os.path.join(HOME, "AppData", "Local"), "hermes")
+    return os.path.join(HOME, ".hermes")
+
+
+HERMES = os.path.join(hermes_folder(), "skills")
 LIST = os.path.join(HOME, ".claude", "learning", "skill-sources.json")
 REPOS = ("anthropics/skills mattpocock/skills cloudflare/skills vercel-labs/skills vercel-labs/agent-skills "
          "DietrichGebert/ponytail JuliusBrussee/caveman affaan-m/ECC NousResearch/hermes-agent blader/humanizer "
@@ -28,6 +39,14 @@ OURS = {"clear-prompt", "full-sweep", "app-version-cycle", "ticket-close-out", "
 def gh(path):
     p = subprocess.run(["gh", "api", path], capture_output=True, text=True, encoding="utf-8")
     return json.loads(p.stdout) if p.returncode == 0 else None
+
+
+def relative(path):
+    """The path inside the user folder, or the full path when Hermes is on another drive."""
+    try:
+        return os.path.relpath(path, HOME)
+    except ValueError:
+        return path
 
 
 def fingerprints(path):
@@ -81,7 +100,7 @@ def build():
             theirs = base64.b64decode(blob["content"]).decode("utf-8", "replace") if blob else ""
             score = difflib.SequenceMatcher(None, text.split(), theirs.split(), autojunk=False).ratio()
             best = max(best, (score, (repo, path, sha)))
-        key = f"{tool}:{os.path.relpath(f, HOME)}".replace("\\", "/")
+        key = f"{tool}:{relative(f)}".replace("\\", "/")
         was = old.get(key, {})
         # Under 30% shared text means it only has the same name. Keep a source we already knew: it may have been rewritten.
         src = best[1][:2] if best[0] >= 0.3 or known and best[1] else (was["repo"], was["path"]) if was.get("repo") else None
@@ -133,7 +152,7 @@ def report(mark=()):
         print(f"\nDIFFERENT AT SOURCE {repo} ({len(names)}):", "; ".join(sorted(names)))
     for origin, names in sorted(unchecked.items()):
         print(f"\nNOT CHECKED, {origin} ({len(names)}):", ", ".join(sorted(names)))
-    fresh = [n for t, n, f in installed() if os.path.relpath(f, HOME).replace("\\", "/") not in known]
+    fresh = [n for t, n, f in installed() if relative(f).replace("\\", "/") not in known]
     print("\nNOT IN THE LIST YET:", ", ".join(fresh) or "none")
     usage_file = os.path.join(HERMES, ".usage.json")
     usage = json.load(open(usage_file, encoding="utf-8")) if os.path.exists(usage_file) else {}
