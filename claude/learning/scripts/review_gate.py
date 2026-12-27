@@ -1,11 +1,17 @@
 """Stop hook: Claude may not finish a turn that changed something until the change was reviewed.
 
-Why: written rules can be forgotten, so this makes sure the review step is not
-missed. It reads the session transcript and checks what really happened:
+Why: written rules can be forgotten, so this makes sure the review step is not missed. It reads the
+session transcript and checks what really happened:
   change after the last review was started  -> keep working: run the reviewer
   reviewer said CHANGES NEEDED, nothing new -> keep working: fix it, or tell the user
+  The reviewer did not approve in two rounds        -> the second reviewer must check next, even when everything looks fixed.
+                                               The worker once closed such a review itself and missed a real problem.
   review running, or approved               -> may finish
-Way out, always visible to the user: a line "Review skipped: <reason>" or "Not approved: <problem>".
+Way out, always visible to the user: a line "Review skipped: <reason>" or "Not approved: <problem>". While the second reviewer is needed,
+"Review skipped:" does not count, and "Not approved:" counts only after this check has asked once.
+"Not approved: paused, ..." keeps the round count, so the user's answer does not end the need for the second reviewer.
+Fallback: a new reviewer with effort {{BACKUP_EFFORT}}, only with a visible line "Second reviewer could not run: <reason>", never for
+database, login or security work in a strict project.
 
 Limits: it proves a review ran, not that the review was right. It sees shell edits only through the
 patterns below. It asks at most twice per change, so it can never trap a session.
@@ -19,6 +25,7 @@ import sys
 BASE = pathlib.Path.home() / ".claude" / "learning"
 STATE = BASE / "state" / "review-gate"
 CONFIG = pathlib.Path.home() / ".ai-workbench" / "config.json"  # written by setup.py, shared by all three checks
+SECOND_ID = "{{SECOND_ID}}"  # the second reviewer's model, filled in by setup.py
 REVIEWERS = {"reviewer", "second-reviewer"}
 EDIT_TOOLS = {"Edit", "Write", "NotebookEdit"}
 # Notes, logs and scratch files are bookkeeping, not work to review.
@@ -34,7 +41,13 @@ SENSITIVE_FILE = re.compile(r"supabase[\\/]migrations|[\\/][\w-]*(auth|login|sec
 SENSITIVE_STEP = re.compile(r"\bsupabase\s+db\s+push\b|__apply_migration$", re.M)
 HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?([^\n]*)\n.*?^\1$", re.S | re.M)
 EXIT_LINE = re.compile(r"^\W*(Review skipped|Not approved):\W*\S", re.I | re.M)
-VERDICT = re.compile(r"VERDICT:\s*(APPROVED|CHANGES NEEDED)")
+VERDICT = re.compile(r"VERDICT:\W*(\w+(?: \w+)?)", re.I)
+MODEL = re.compile(r"REVIEWER:\s*`?([\w.-]+)")
+SKIPPED = re.compile(r"^\W*Review skipped:\W*\S", re.I | re.M)
+PAUSED = re.compile(r"^\W*Not approved:\W*paused\b", re.I | re.M)
+FALLBACK_LINE = re.compile(r"^\W*Second reviewer could not run:\W*\S", re.I | re.M)
+ENDED = re.compile(r"<task-id>(\w+)</task-id>.*?<status>(?!completed)\w+</status>", re.S)
+CN = "CHANGES NEEDED"
 
 
 def strict_projects():
@@ -46,7 +59,9 @@ def strict_projects():
 
 
 def blocks(entry):
-    content = (entry.get("message") or {}).get("content")
+    # What arrives while Claude is still working is stored as an attachment, not as a user message.
+    late = entry.get("attachment") or {}
+    content = late.get("prompt") if late.get("type") == "queued_command" else (entry.get("message") or {}).get("content")
     if isinstance(content, str):
         return [{"type": "text", "text": content}]
     return [b for b in content or [] if isinstance(b, dict)]
@@ -71,90 +86,201 @@ def change_text(name, args):
     return name if MCP_CHANGE.search(name) else ""
 
 
-def read(path):
-    """Walk the transcript once and return (change position, its text, review position, reviewer, verdict)."""
-    change = review = explained = 0
-    text = reviewer = verdict = ""
-    calls, agents = {}, {}
+def verdict_of(text):
+    """The last "VERDICT:" in an answer. Anything but a clear approval, such as "VERDICT: Fixes", means changes are needed."""
+    found = VERDICT.findall(text)
+    return "NONE" if not found else "APPROVED" if found[-1].lower().startswith("approved") else "CHANGES NEEDED"
+
+
+def is_sensitive(path, text):
+    strict = strict_projects()
+    in_strict = [line for line in text.split("\n") if any(p in line.lower() for p in strict) and SENSITIVE_FILE.search(line)]
+    return bool(in_strict or (any(p in str(path).lower() for p in strict) and SENSITIVE_STEP.search(text)))
+
+
+def is_human(e):
+    """Only a message the user typed starts new work; background-task notices are also plain "user" rows."""
+    if e["type"] != "user" or e.get("isMeta") or e.get("isCompactSummary") or any(b.get("type") == "tool_result" for b in blocks(e)):
+        return False
+    return (e.get("origin") or {}).get("kind", "human") == "human" and "<agent-message" not in json.dumps(e.get("message"))
+
+
+def read(path, final=""):
+    """Walk the transcript once and return what matters at the end, as a dict:
+    change, review: positions of the last change and the last started review; text: what was changed; reviewer: its kind.
+    verdict: APPROVED, CHANGES NEEDED, NONE (no verdict line), OTHER MODEL (another model answered), NO MODEL (no REVIEWER line),
+             FALLBACK (approved, line for the user still missing), THIRD ROUND (approved, but the second reviewer was needed), FAILED (the run
+             did not start or was stopped), or "" while it runs.
+    need: The reviewer did not approve in two rounds, so only the second reviewer, the fallback or the user can close the review.
+    told: position of the last accepted line to the user; everything up to there is explained."""
+    s = {"change": 0, "review": 0, "text": "", "reviewer": "", "verdict": "", "need": False, "told": 0}
+    fails, paused, exit_line, last_cn, second_no = 0, False, False, 0, False
+    calls, agents, starts, judged = {}, {}, {}, {}  # tool call -> kind, agent -> kind, agent -> start position, start -> verdict
+
+    def said(t, pos):
+        nonlocal fails, paused, exit_line, second_no
+        if FALLBACK_LINE.search(t) and s["verdict"] == "FALLBACK" and not is_sensitive(path, s["text"]):
+            s["verdict"], s["need"], fails, second_no = "APPROVED", False, 0, False
+        if EXIT_LINE.search(t) and not (s["need"] and SKIPPED.search(t) and not re.search("Not approved:", t, re.I)):
+            s["told"], paused, exit_line = pos, bool(PAUSED.search(t)), True
+
+    def answer(agent, t, pos):
+        """Use the answer of one review. Reviews can overlap, so every "no" counts, and a "yes" from a review that started
+        before the last "no" cannot close it."""
+        nonlocal fails, paused, last_cn, second_no
+        kind, start = agents[agent], starts[agent]
+        v = verdict_of(t)
+        if judged.get(start, "NONE") != "NONE":
+            return  # the same answer can be in a transcript twice
+        judged[start] = v
+        if v != "NONE" and kind == "second-reviewer":
+            model = MODEL.search(t)
+            v = "NO MODEL" if not model else v if SECOND_ID in model.group(1).lower() else "OTHER MODEL"
+        if v == CN:
+            fails += kind == "reviewer" and start > last_cn  # two separate reviews side by side are not two rounds
+            second_no = second_no or kind != "reviewer"
+            s["need"], s["verdict"], last_cn = s["need"] or fails >= 2 or second_no, CN, pos
+            return
+        if start < last_cn:
+            return
+        if v == "APPROVED" and kind == "fallback":
+            v = "FALLBACK"
+        elif v == "APPROVED" and kind == "reviewer" and s["need"]:
+            v = "THIRD ROUND"
+        elif v == "APPROVED":
+            s["need"], fails, second_no = False, 0, False
+            paused = paused and kind != "second-reviewer" and is_sensitive(path, s["text"])
+        if start == s["review"]:
+            s["verdict"] = v
+
+    pos = 0
     for pos, line in enumerate(open(path, encoding="utf-8", errors="replace"), 1):
         try:
             e = json.loads(line)
         except ValueError:
             continue
-        if e.get("type") not in ("user", "assistant") or e.get("isSidechain"):
+        if e.get("type") not in ("user", "assistant", "attachment") or e.get("isSidechain"):
             continue
-        # Background-task notices are also plain "user" rows; only a message the user typed starts new work.
-        human = (e.get("origin") or {}).get("kind", "human") == "human"
-        if e["type"] == "user" and human and not e.get("isMeta") and not any(b.get("type") == "tool_result" for b in blocks(e)):
-            if not e.get("isCompactSummary") and "<agent-message" not in json.dumps(e.get("message")):
-                # A new message from the user starts a new piece of work. After CHANGES NEEDED the old text stays, so a
-                # later fix still needs the same kind of reviewer.
-                change, text = 0, text if verdict == "CHANGES NEEDED" else ""
+        if is_human(e):
+            # A new message starts a new piece of work. An open review keeps its text, so a later fix still needs the same
+            # kind of reviewer. After an accepted "Not approved:" the count starts clean, except after a pause.
+            if exit_line and not paused and s["told"] > max(s["change"], s["review"]):
+                s.update(need=False, verdict="")
+                fails, second_no = 0, False
+            s["change"], s["text"] = 0, s["text"] if s["verdict"] == CN or s["need"] or paused else ""
+            exit_line = False
         for b in blocks(e):
             if b.get("type") == "tool_use":
                 name, args = b.get("name", ""), b.get("input") or {}
                 kind = args.get("subagent_type") if name == "Agent" else agents.get(args.get("to")) if name == "SendMessage" else None
-                if kind in REVIEWERS:
-                    calls[b.get("id")] = kind
-                    review, reviewer, verdict = pos, kind, ""
+                if name == "Agent" and kind == "reviewer" and s["need"] and args.get("effort") == "{{BACKUP_EFFORT}}":
+                    kind = "fallback"
+                if kind in REVIEWERS or kind == "fallback":
+                    calls[b.get("id")] = kind, pos
+                    if name == "SendMessage":
+                        starts[args.get("to")] = pos
+                    s.update(review=pos, reviewer=kind, verdict="")
                 elif change_text(name, args):
                     plain = change_text(name, args)
                     ship = name in ("Bash", "PowerShell") and SHELL_BIG.search(plain) and not edits_file(str(args.get("command") or ""))
-                    right = reviewer == "second-reviewer" or not SENSITIVE_STEP.search(plain)
-                    if ship and right and verdict == "APPROVED" and review > change:
+                    right = s["reviewer"] == "second-reviewer" or not SENSITIVE_STEP.search(plain)
+                    if ship and right and s["verdict"] in ("APPROVED", "FALLBACK") and s["review"] > s["change"]:
                         continue  # committing or pushing exactly what was approved is not a new change
-                    change, text = pos, (text + "\n" + change_text(name, args))[-20000:]
+                    s.update(change=pos, text=(s["text"] + "\n" + plain)[-20000:])
             elif b.get("type") == "tool_result" and b.get("tool_use_id") in calls:
-                m = re.search(r"agentId: (\w+)", json.dumps(b.get("content")))
+                out = json.dumps(b.get("content"), ensure_ascii=False)
+                m = re.search(r"agentId: (\w+)", out)
                 if m:
-                    agents[m.group(1)] = calls[b["tool_use_id"]]
+                    agents[m.group(1)], starts[m.group(1)] = calls[b["tool_use_id"]]
+                    if VERDICT.search(out):  # a reviewer that ran in the foreground answers right here
+                        answer(m.group(1), out.replace("\\n", "\n"), pos)
+                elif calls[b["tool_use_id"]][1] == s["review"] and (b.get("is_error") or "not found" in out or re.search(r'success\W+false', out)):
+                    s["verdict"] = "FAILED"
             elif b.get("type") == "text" and e["type"] == "assistant":
-                if EXIT_LINE.search(b.get("text", "")):
-                    explained = pos  # already told the user about everything up to here; do not ask again
+                said(b.get("text", ""), pos)
             elif b.get("type") == "text":
-                m = re.search(r'<agent-message from="(\w+)', b.get("text", ""))
-                v = VERDICT.findall(b.get("text", ""))
-                if m and v and m.group(1) in agents:
-                    verdict = v[-1]
-    if explained > max(change, review):
-        return 0, "", 0, "", ""
-    return change, text, review, reviewer, verdict
+                t = b.get("text", "")
+                m = re.search(r'<agent-message from="(\w+)', t)
+                if m and m.group(1) in agents:
+                    answer(m.group(1), t, pos)
+                for agent in ENDED.findall(t):
+                    if agent in agents and starts[agent] == s["review"] and starts[agent] not in judged:
+                        s["verdict"] = "FAILED"
+    if final:
+        said(final, pos + 1)
+    return s
 
 
-def problem(path):
-    change, text, review, reviewer, verdict = read(path)
-    strict = strict_projects()
-    in_strict = [line for line in text.split("\n") if any(p in line.lower() for p in strict) and SENSITIVE_FILE.search(line)]
-    sensitive = bool(in_strict or (any(p in str(path).lower() for p in strict) and SENSITIVE_STEP.search(text)))
-    need = "second-reviewer" if sensitive else "reviewer"
-    if change and change > review:
-        return change, f"You changed something and no review was started after it. Run {need} now on the finished change."
-    if change and sensitive and reviewer != "second-reviewer":
-        return change, "This is database, login or security work in a strict project: it needs second-reviewer, not reviewer."
-    if verdict == "CHANGES NEEDED":
-        return review, "The last review said CHANGES NEEDED. Fix the real problems and review again, within the round limits."
-    return 0, ""
+FALLBACK_HELP = (" If the second reviewer cannot run (error, weekly limit used up, or it would cost credits), start a NEW reviewer with effort {{BACKUP_EFFORT}} "
+                 "and put this line in your final answer: \"Second reviewer could not run: <reason>. {{BACKUP}} {{BACKUP_EFFORT}} checked this instead.\"")
+
+
+def problem(path, final=""):
+    """Return (position, what is missing, whether the user was already told, whether the second reviewer is needed)."""
+    s = read(path, final)
+    change, review, verdict = s["change"], s["review"], s["verdict"]
+    sensitive, at = is_sensitive(path, s["text"]), max(change, review)
+    told, why = s["told"] >= at, ""
+    if s["need"] and (change > review or verdict or s["reviewer"] == "reviewer"):
+        if sensitive:
+            why = ("This is database, login or security work in a strict project with an open review: only second-reviewer (effort {{SECOND_STRICT_EFFORT}}) can close it. "
+                   "If the second reviewer cannot run, there is no fallback: end with \"Not approved: paused, waiting on the second reviewer\".")
+        elif verdict == "FALLBACK" and change < review:
+            why = "The fallback reviewer approved. Tell the user in your final answer, in its own line: \"Second reviewer could not run: <reason>. {{BACKUP}} {{BACKUP_EFFORT}} checked this instead.\""
+        elif verdict == "FAILED" and change < review and s["reviewer"] == "second-reviewer":
+            why = "The second review failed, so the second reviewer has not checked this." + FALLBACK_HELP
+        elif verdict == "FAILED" and change < review and s["reviewer"] == "fallback":
+            why = "The fallback run failed too, so nobody has checked the last fixes."
+        elif verdict == "NONE" and change < review:
+            why = "The last reviewer gave no \"VERDICT:\" line. Ask it for that line with SendMessage."
+        elif verdict == "NO MODEL" and change < review:
+            why = "second-reviewer did not name its model. Ask it for the \"REVIEWER:\" and \"VERDICT:\" lines with SendMessage."
+        elif verdict == "OTHER MODEL" and change < review:
+            why = "Another model answered as second-reviewer, so the second reviewer has not checked this." + FALLBACK_HELP
+        else:
+            why = ("The reviewer did not approve in two rounds, or the second reviewer asked for changes. If those answers were for the same review, run second-reviewer now "
+                   "(effort {{SECOND_EFFORT}}) on the open problems and every fix since, even when everything looks fixed." + FALLBACK_HELP)
+    elif change > review:
+        need = "second-reviewer (effort {{SECOND_STRICT_EFFORT}})" if sensitive else "reviewer"
+        why = f"You changed something and no review was started after it. Run {need} now on the finished change."
+    elif change and sensitive and s["reviewer"] != "second-reviewer":
+        why = "This is database, login or security work in a strict project: it needs second-reviewer (effort {{SECOND_STRICT_EFFORT}}), not reviewer."
+    elif verdict == "FAILED" and change:
+        why = ("The review run failed. " + ("Start second-reviewer again, or end with \"Not approved: paused, waiting on the second reviewer\"." if sensitive else "Start it again."))
+    elif verdict == CN:
+        why = "The last review said CHANGES NEEDED. Fix the real problems and review again, within the round limits."
+    elif verdict in ("NONE", "NO MODEL"):
+        why = "The last reviewer gave no \"VERDICT:\" line, or second-reviewer did not name its model in a \"REVIEWER:\" line. Ask it with SendMessage."
+    elif verdict == "OTHER MODEL":
+        why = ("Another model answered as second-reviewer. For database, login or security work in a strict project, end with \"Not approved: paused, waiting on the second reviewer\"; "
+               "otherwise tell the user which model really checked it, or run reviewer.")
+    return (at, why, told, s["need"]) if why else (0, "", told, s["need"])
 
 
 def main():
     if (BASE / "REVIEW_GATE_OFF").exists():
         return
     data = json.loads(sys.stdin.buffer.read().decode("utf-8"))
-    pos, why = problem(data["transcript_path"])
-    if not why or EXIT_LINE.search(data.get("last_assistant_message") or ""):
+    pos, why, told, need = problem(data["transcript_path"], data.get("last_assistant_message") or "")
+    if not why:
         return
     sid = re.sub(r"[^\w-]", "", str(data.get("session_id") or "unknown"))
     f = STATE / sid
     seen = f.read_text().split() if f.exists() else []
     count = int(seen[1]) if len(seen) == 2 and seen[0] == str(pos) else 0
-    if count >= 2:
+    # While the second reviewer is needed, a line to the user is enough only after this check has asked once.
+    if count >= 2 or (told and (count or not need)):
         return
     STATE.mkdir(parents=True, exist_ok=True)
     f.write_text(f"{pos} {count + 1}")
     print(json.dumps({"decision": "block", "reason": (
-        f"[review gate] {why} The rule is in ~/.claude/rules/skill-router.md. If this change truly needs no review "
-        "(small, or the work is still unfinished), end with a line \"Review skipped: <reason>\". If the round limit "
-        "is reached, end with \"Not approved: <open problem>\". The user reads that line, so be honest and plain.")}))
+        f"[review gate] {why} The rule is in ~/.claude/rules/skill-router.md. " + (
+            "\"Review skipped:\" does not count here. If the second reviewer and the fallback used their 3 rounds together, neither can run, the work is "
+            "paused, or the user skipped the second reviewer, end with \"Not approved: <open problem>\", \"Not approved: paused, waiting on <what>\" or "
+            "\"Not approved: the user skipped the second reviewer: '<their exact words>'\", and name the fixes nobody checked." if need else
+            "If this change truly needs no review (small, or the work is still unfinished), end with a line \"Review skipped: <reason>\". "
+            "If the work waits on something, end with \"Not approved: paused, waiting on <what>\".")
+        + " The user reads that line, so be honest and plain.")}))
 
 
 if __name__ == "__main__":

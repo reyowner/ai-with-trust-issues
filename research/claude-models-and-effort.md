@@ -202,7 +202,7 @@ Source: [CodeRabbit](https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-
 
 **Suggested replacement rule:**
 
-> Opus 5.6 high reviews normal work for up to 2 rounds, stopping at approval. If a real problem is still open, Fable 5.2 high reviews the open problems for up to 3 rounds. Database, login and security work in strict projects goes straight to Fable 5.2 xhigh for up to 3 rounds. Another round needs a real fix and new evidence. If it is still not approved, stop and bring it to the user. Database and access changes also need a local migration run and access tests for each role.
+> Opus 5.6 high reviews normal work for up to 2 rounds, stopping at approval. If round 2 does not approve, Fable 5.2 high always reviews the open problems and every fix since, for up to 3 rounds. Database, login and security work in strict projects goes straight to Fable 5.2 xhigh for up to 3 rounds. Another round needs a real fix and new evidence. If it is still not approved, stop and bring it to the user. Database and access changes also need a local migration run and access tests for each role.
 
 ## What no source could answer
 

@@ -47,8 +47,10 @@ These are my rules, written for how I work. Read [the main one](claude/CLAUDE.md
 
 1. **One AI does the work.** It is told to show proof, not only say "done".
 2. **A reviewer looks at it.** It gets my own words, the source files and the raw evidence, never the worker's opinion. It has up to 2 rounds and stops once it approves.
-3. **Still a real problem?** A second reviewer, a different model if your plan has one, gets up to 3 rounds on the open problems only.
+3. **Round 2 still says no?** A second reviewer always steps in, a different model if your plan has one. It checks the open problems and every fix made since, even when the AI says it's all fixed. Up to 3 rounds.
 4. **Still not approved?** It stops and comes to me.
+
+Why step 3 is strict: an AI once fixed the last problems itself, called them closed, and its fix had opened a new one.
 
 An important claim without proof counts as an open problem. And if the AI changes files and forgets the review, an automatic check sends it back.
 
@@ -58,7 +60,8 @@ An important claim without proof counts as an open problem. And if the AI change
 | Case | Reviewer | Rounds |
 |---|---|---|
 | Normal work | Reviewer | Up to 2, stop once approved |
-| A real problem is still open, or I ask | Second reviewer | Up to 3, on the open problems only |
+| Round 2 did not approve, or I ask | Second reviewer, always | Up to 3, on the open problems and every fix since |
+| The second reviewer can't run today | Its backup model, and the AI must tell me. Not for the strict work below: it stops and asks me | The same 3, together |
 | Database, login or security work in a strict project | Second reviewer, from the start, at xhigh effort | Up to 3 |
 | Still not approved | Stop and bring it to me | |
 
@@ -74,7 +77,7 @@ Full rules: [Claude](claude/rules/skill-router.md), [Codex](codex/AGENTS-additio
 
 | Check | What it does |
 |---|---|
-| Review check (Claude, Codex and Hermes) | Sends the AI back if it changed files and no review was started |
+| Review check (Claude, Codex and Hermes) | Sends the AI back if a review is missing or said no, and to the second reviewer when round 2 did not approve |
 | Rule reminder (Claude) | Gives every open chat the newest reviewer rule |
 | Learning check (Claude) | Every 10 replies, saves lessons worth keeping |
 | Weekly curator (Claude) | Tidies the memory notes and writes a short report |
@@ -128,9 +131,9 @@ There are 141 more, made by other people, for code, design, games, writing and r
 
 It would be strange to ask for blind trust here, so:
 
-- **A review is not a guarantee.** The check proves a review was started, not that the review was right.
+- **A review is not a guarantee.** The check reads what the reviewer answered, not whether the answer was right.
 - **It can be late.** It runs at the end of a turn, so a commit may already have happened. It can also miss unusual file edits.
-- **It can be skipped.** The AI is told to say so with a line that starts with "Review skipped:". The check also stops asking after two tries.
+- **It can be skipped.** The AI is told to say so with a line that starts with "Review skipped:", or "Not approved:" once two rounds said no. The check also stops asking after two tries.
 - **The reviewer can share a blind spot.** It is the same model as the worker, in a separate run, so it can miss the same things. If your plan has no second model, that is true for the second reviewer too.
 - **Not tested yet:** the review check in a real Codex chat (it passed tests with made-up input), and a real new device. On Mac and Linux, setup and its tests run automatically on GitHub's machines, but nobody has used it there with the real apps yet.
 

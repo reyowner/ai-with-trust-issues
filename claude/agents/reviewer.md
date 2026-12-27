@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: the user's normal read-only reviewer ({{REVIEWER}} at {{REVIEWER_EFFORT}} effort). Use before showing a plan, posting, or opening a PR, before real code or data work, and as the final approval after work is verified. Up to 2 rounds; if a real problem is still open, use second-reviewer. For database, login or security work in a strict project, use second-reviewer instead. Pass it the user's own words, the source files, the change and the raw evidence. Advises only, never edits.
+description: the user's normal read-only reviewer ({{REVIEWER}} at {{REVIEWER_EFFORT}} effort). Use before showing a plan, posting, or opening a PR, before real code or data work, and as the final approval after work is verified. Up to 2 rounds; if round 2 does not approve, second-reviewer always reviews next, even when everything looks fixed. With effort {{BACKUP_EFFORT}} in a new run it is also the backup when second-reviewer cannot run. For database, login or security work in a strict project, use second-reviewer instead. Pass it the user's own words, the source files, the change and the raw evidence. Advises only, never edits.
 model: {{REVIEWER_ID}}
 effort: {{REVIEWER_EFFORT}}
 color: blue
