@@ -123,7 +123,9 @@ def roles(models, sub, second):
 
 def filler(a, m, agents_dir):
     values = {"{{HOME}}": fwd(a.home), "{{HERMES}}": fwd(a.hermes_home), "{{PYTHON}}": fwd(a.python),
-              "{{AGENTS_DIR}}": agents_dir, "{{PROVIDER}}": m["provider"], "{{SECOND_STRICT_EFFORT}}": m["second"]["strict_effort"]}
+              "{{AGENTS_DIR}}": agents_dir, "{{PROVIDER}}": m["provider"], "{{SECOND_STRICT_EFFORT}}": m["second"]["strict_effort"],
+              "{{BACKUP}}": m["second_without_access"]["name"], "{{BACKUP_ID}}": m["second_without_access"]["id"],
+              "{{BACKUP_EFFORT}}": m["second_without_access"]["effort"]}
     for key in ("main", "reviewer", "second", "routine", "lookup"):
         up = key.upper()
         values |= {f"{{{{{up}}}}}": m[key]["name"], f"{{{{{up}_ID}}}}": m[key]["id"], f"{{{{{up}_EFFORT}}}}": m[key]["effort"]}
@@ -136,6 +138,7 @@ def filler(a, m, agents_dir):
         if left:
             sys.exit(f"{path} has a placeholder setup.py does not know: {left[0]}")
         return text
+    read.values = values
     return read
 
 
@@ -195,18 +198,23 @@ def install_codex(a, read, strict_effort):
     put_block(codex / "AGENTS.md", read(HERE / "codex" / "AGENTS-additions.md"), a.yes)
     # The same reviewer texts as Claude, in Codex's format. In Codex the effort in the file wins over the effort in
     # the request, so strict work gets its own agent. Codex reviewers have the same file access as the chat.
-    for name, source in (("reviewer", "reviewer"), ("second-reviewer", "second-reviewer"), ("strict-reviewer", "second-reviewer")):
+    for name, source in (("reviewer", "reviewer"), ("second-reviewer", "second-reviewer"), ("strict-reviewer", "second-reviewer"),
+                         ("backup-reviewer", "second-reviewer")):
         _, head, body = read(HERE / "claude" / "agents" / f"{source}.md").split("---\n", 2)
         field = dict(line.split(": ", 1) for line in head.strip().split("\n"))
         # In Claude the second reviewer also does strict work, so its description would mislead Codex.
         field["description"] = {
             "reviewer": "The normal reviewer. Use before showing a plan or opening a PR, and to approve finished work. Up to 2 rounds. "
                         "For database, login or security work in a strict project use strict-reviewer instead. Changes nothing.",
-            "second-reviewer": "Use only when a real problem is still open after 2 rounds with reviewer, or when the user asks for a second "
-                               "review. For strict projects use strict-reviewer. Changes nothing.",
+            "second-reviewer": "Always use when round 2 of reviewer did not end with approval, even if everything looks fixed, or when the user "
+                               "asks for a second review. For strict projects use strict-reviewer. Changes nothing.",
+            "backup-reviewer": "Use only when second-reviewer cannot run. A weaker check: the same model as the worker. Never for database, login "
+                               "or security work in a strict project. Changes nothing.",
             "strict-reviewer": "Use for every review of database, login or security work in a strict project, from the first round. Changes nothing."}[name]
         if name == "strict-reviewer":
             field["effort"] = strict_effort
+        if name == "backup-reviewer":
+            field["model"], field["effort"] = read.values["{{BACKUP_ID}}"], read.values["{{BACKUP_EFFORT}}"]
         toml = "\n".join([f"name = {json.dumps(name)}", f"description = {json.dumps(field['description'], ensure_ascii=False)}",
                           f"model = {json.dumps(field['model'])}", f"model_reasoning_effort = {json.dumps(field['effort'])}",
                           f"developer_instructions = '''\n{body.strip()}\n'''"])
@@ -239,7 +247,8 @@ def install(a):
     c = choose(a, models)
     use = {sub: roles(models, sub, c["second_access"][sub]) for sub in c["subscriptions"]}
     agents_dir = "~/.claude/agents" if "claude" in use else "~/.ai-workbench/agents"
-    c["hermes_models"] = {k: use[c["hermes_provider"]][k] for k in ("reviewer", "second")}
+    hm = use[c["hermes_provider"]]
+    c["hermes_models"] = {"reviewer": hm["reviewer"], "second": hm["second"], "backup": hm["second_without_access"]}
     put(a.home / ".ai-workbench" / "config.json", json.dumps(c, indent=2) + "\n", True)
     print()
     if "claude" in use:

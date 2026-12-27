@@ -1,5 +1,5 @@
 name: review-gate
 version: 1.0.0
-description: "Keeps a turn that edited files going until the reviewer in SOUL.md was started."
+description: "Keeps a turn that edited files going until the reviewer in SOUL.md approved it, and asks for the second reviewer when round 2 did not."
 provides_tools: []
 provides_hooks: [post_tool_call, pre_verify]

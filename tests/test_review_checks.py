@@ -1,20 +1,30 @@
 """Tests for the Claude and Hermes review checks in this repo. Run: python tests/test_review_checks.py"""
-import importlib.util,json,os,pathlib,tempfile
+import contextlib,importlib.util,io,json,os,pathlib,sys,tempfile
 def load(n,p):
     s=importlib.util.spec_from_file_location(n,p);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
 ROOT=pathlib.Path(__file__).resolve().parent.parent
-G=load('g',ROOT/'claude/learning/scripts/review_gate.py')
+def filled(p):  # the same file with the placeholders setup.py fills in
+    t=(ROOT/p).read_text(encoding='utf-8')
+    for k,v in {'SECOND_ID':'claude-fable-5-2','SECOND_EFFORT':'high','SECOND_STRICT_EFFORT':'xhigh','BACKUP':'Opus 5.6','BACKUP_EFFORT':'xhigh'}.items(): t=t.replace('{{'+k+'}}',v)
+    f=pathlib.Path(tempfile.mkdtemp())/'review_gate.py';f.write_text(t,encoding='utf-8');return f
+G=load('g',filled('claude/learning/scripts/review_gate.py'))
 H=load('h',ROOT/'hermes/plugins/review-gate/__init__.py')
 G.strict_projects=lambda:['strict-app']
 class _Cfg:
-    def read_text(self,encoding=None): return json.dumps({"strict_projects":["strict-app"],"hermes_models":{"reviewer":{"id":"claude-opus-5-6","effort":"high"},"second":{"id":"claude-fable-5-2","effort":"high"}}})
+    def read_text(self,encoding=None): return json.dumps({"strict_projects":["strict-app"],"hermes_models":{"reviewer":{"id":"claude-opus-5-6","effort":"high"},"second":{"id":"claude-fable-5-2","effort":"high"},"backup":{"id":"claude-opus-5-6","effort":"xhigh"}}})
 H.CONFIG=_Cfg()
 n=0
 def use(name,**i):
     global n;n+=1;return {"type":"assistant","message":{"content":[{"type":"tool_use","id":f"t{n}","name":name,"input":i}]}}
 def res(txt="ok"): return {"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":f"t{n}","content":txt}]}}
-def rev(kind="reviewer",a="a1"): return [use("Agent",subagent_type=kind),res(f"agentId: {a}")]
-def verdict(v,a="a1"): return {"type":"user","isMeta":True,"message":{"content":f'<agent-message from="{a}">\n VERDICT: {v}\n</agent-message>'}}
+KIND={}
+def rev(kind="reviewer",a="a1",**i): KIND[a]=kind;return [use("Agent",subagent_type=kind,**i),res(f"agentId: {a}")]
+def again(a="a1"): return [use("SendMessage",to=a),res()]
+def verdict(v,a="a1",model=None):
+    model=model or ("claude-fable-5-2" if KIND.get(a)=="second-reviewer" else "claude-opus-5-6")
+    head="" if model=="none" else f"REVIEWER: {model}\n"
+    return {"type":"user","isMeta":True,"message":{"content":f'<agent-message from="{a}">\n {head} text\n VERDICT: {v}\n</agent-message>'}}
+def say(t): return {"type":"assistant","message":{"content":[{"type":"text","text":t}]}}
 U={"type":"user","message":{"content":"please do it"}}
 edit=lambda p="C:/app/src/a.ts":use("Edit",file_path=p)
 sh=lambda c:use("Bash",command=c)
@@ -57,11 +67,84 @@ cases=[("question only",[U],0),("edit, no review",[U,edit()],1),("shell edit, no
 bad=0
 for name,es,want in cases:
     f=pathlib.Path(tempfile.gettempdir())/'gate-case.jsonl';f.write_text("\n".join(map(json.dumps,es)))
-    got=int(bool(G.problem(str(f))[1]));bad+=got!=want;print("ok  " if got==want else "FAIL","claude:",name)
+    p=G.problem(str(f));got=int(bool(p[1]) and not (p[2] and not p[3]));bad+=got!=want;print("ok  " if got==want else "FAIL","claude:",name)
 f.unlink()
-R="cd /c/dev && hermes chat --oneshot -Q --query-file b.md -m claude-opus-5-6 --provider anthropic --reasoning xhigh > r.md 2>&1"
+
+# --- second reviewer after round 2. These run the whole hook, because the count of asks is kept in a file.
+CN,OK="CHANGES NEEDED","APPROVED"
+def stops(name,parts,want):
+    """parts: list of (rows added to the chat, final answer). want: per stop, "" when it may finish, or words the message must contain."""
+    global bad,extra
+    G.STATE=pathlib.Path(tempfile.mkdtemp());rows=[];got=[];t=G.STATE/'chat.jsonl'
+    for add,final in parts:
+        rows+=add;t.write_text("\n".join(map(json.dumps,rows)))
+        o=io.StringIO();old=sys.stdin;sys.stdin=io.TextIOWrapper(io.BytesIO(json.dumps({"transcript_path":str(t),"session_id":"s","last_assistant_message":final}).encode()))
+        with contextlib.redirect_stdout(o): G.main()
+        sys.stdin=old;rows.append(say(final));got.append(json.loads(o.getvalue()).get("reason","?"+o.getvalue()) if o.getvalue() else "")
+    ok=len(got)==len(want) and all((w in g) if w else not g for w,g in zip(want,got));bad+=not ok;extra+=1
+    print("ok  " if ok else "FAIL","claude:",name,"" if ok else [g[14:110] for g in got])
+extra=0
+r1=lambda p="C:/app/src/a.ts":[U,edit(p),*rev(),verdict(CN)]
+r2=lambda p="C:/app/src/a.ts":[*r1(p),edit(p),*again(),verdict(CN)]
+F="run second-reviewer now";NA="Not approved: round 2 said no, last fix not checked";LINE="Done.\nSecond reviewer could not run: weekly limit used up. Opus 5.6 xhigh checked this instead."
+fable=lambda v,a="f1",m=None:[*rev("second-reviewer",a,effort="high"),verdict(v,a,m)]
+back=lambda v,a="b1":[*rev("reviewer",a,effort="xhigh"),verdict(v,a)]
+stops("round 2 no, nothing fixed yet: Fable",[(r2(),"Done.")],[F])
+stops("round 2 no, fixed, says nothing: Fable, not Opus",[(r2()+[edit()],"Done.")],[F])
+stops("Not approved is asked once more, then passes",[(r2()+[edit()],NA),([],NA)],[F,""])
+stops("Review skipped never counts here",[(r2()+[edit()],"Review skipped: exact wording"),([],"Review skipped: exact wording")],[F,F])
+stops("a third Opus round does not close it",[(r2()+[edit(),*again(),verdict(OK)],"Done.")],[F])
+stops("a new Opus reviewer does not close it either",[(r2()+[edit(),*rev("reviewer","a9"),verdict(OK,"a9")],"Done.")],[F])
+stops("Fable approves",[(r2()+[edit()]+fable(OK),"Done.")],[""])
+stops("Fable still running",[(r2()+[edit(),*rev("second-reviewer","f1")],"Waiting for Fable.")],[""])
+stops("Fable says no, fixed: Fable again, not Opus",[(r2()+[edit()]+fable(CN)+[edit()],"Done.")],[F])
+stops("Fable approves, then a commit",[(r2()+[edit()]+fable(OK)+[sh("git commit -m x && git push")],"Done.")],[""])
+stops("new change after Fable approved: normal reviewer",[(r2()+[edit()]+fable(OK)+[edit()],"Done.")],["reviewer now"])
+stops("Not approved, then a new task: starts clean",[(r2()+[edit()],NA),([],NA),([U,edit()],"Done.")],[F,"","reviewer now"])
+stops("pause after round 2, an answer, fix, Opus approves: still the second reviewer",[(r2(),"Not approved: paused, waiting on an answer"),([],"Not approved: paused, waiting on an answer"),([U,edit(),*again(),verdict(OK)],"Done.")],[F,"",F])
+stops("pause after round 1, an answer, fix, second no: Fable",[(r1(),"Not approved: paused, waiting on an answer"),([U,edit(),*again(),verdict(CN)],"Done.")],["",F])
+stops("no nagging while paused and nothing changed",[(r2(),"Not approved: paused, waiting on an answer"),([],"Not approved: paused, waiting on an answer"),([U],"Here is the answer to your question.")],[F,"",""])
+stops("the user skipped the second reviewer, then a new task",[(r2()+[edit()],"Not approved: the user skipped the second reviewer: 'no need'"),([],"Not approved: the user skipped the second reviewer: 'no need'"),([U,edit()],"Done.")],[F,"","reviewer now"])
+stops("the quoted word paused is not a pause",[(r2()+[edit()],"Not approved: the user skipped the second reviewer: 'paused, go on'"),([],"Not approved: the user skipped the second reviewer: 'paused, go on'"),([U,edit()],"Done.")],[F,"","reviewer now"])
+stops("fallback approved, with the line",[(r2()+[edit()]+back(OK),LINE)],[""])
+stops("fallback approved, line missing, then given",[(r2()+[edit()]+back(OK),"Done."),([],LINE)],["Second reviewer could not run",""])
+stops("fallback stays closed in later turns",[(r2()+[edit()]+back(OK),LINE),([U],"Sure."),([U,sh("git commit -m x")],"Committed."),([U,edit()],"Done.")],["","","","reviewer now"])
+stops("fallback still running",[(r2()+[edit(),*rev("reviewer","b1",effort="xhigh")],"Waiting.")],[""])
+stops("fallback says no, fixed, second fallback round approves",[(r2()+[edit()]+back(CN)+[edit(),*again("b1"),verdict(OK,"b1")],LINE)],[""])
+stops("the line alone does not make a normal Opus round a fallback",[(r2()+[edit(),*again(),verdict(OK)],LINE)],[F])
+stops("an xhigh Opus from round 1 is a normal reviewer",[([U,edit(),*rev(effort="xhigh"),verdict(CN),edit(),*again(),verdict(CN),edit()],"Done.")],[F])
+stops("sensitive work has no fallback",[([U,edit(MIG)]+fable(CN)+[edit(MIG)]+back(OK),LINE)],["there is no fallback"])
+stops("sensitive work, paused, an answer, another fix: still the second reviewer",[([U,edit(MIG)],"Not approved: paused, waiting on the second reviewer"),([U,edit()],"Done.")],["","second-reviewer (effort xhigh)"])
+stops("second-reviewer answered by Opus is not Fable",[(r2()+[edit()]+fable(OK,"f1","claude-opus-5-6"),"Done.")],["Another model answered"])
+stops("the same for Strict project work",[([U,edit(MIG)]+fable(OK,"f1","claude-opus-5-6"),"Done.")],["Another model answered"])
+stops("Fable without a model line",[(r2()+[edit()]+fable(OK,"f1","none"),"Done.")],["did not name its model"])
+stops("VERDICT: Fixes means changes needed",[([U,edit(),*rev(),verdict("Fixes (1 Must)"),edit(),*again(),verdict("Fixes"),edit()],"Done.")],[F])
+nov={"type":"user","isMeta":True,"message":{"content":'<agent-message from="a1">I stopped early.</agent-message>'}}
+stops("no verdict line at all",[([U,edit(),*rev(),nov],"Done.")],["VERDICT:"])
+stops("no verdict line does not count as a round",[([U,edit(),*rev(),nov,*again(),verdict(CN),edit()],"Done.")],["reviewer now"])
+stops("the same answer twice is one round",[(r1()+[verdict(CN),edit()],"Done.")],["reviewer now"])
+stops("round 1 no, round 2 yes",[(r1()+[edit(),*again(),verdict(OK)],"Done.")],[""])
+late=lambda v,a="a1",m="claude-opus-5-6":{"type":"attachment","attachment":{"type":"queued_command","prompt":f'<agent-message from="{a}">\nREVIEWER: {m}\nVERDICT: {v}\n</agent-message>'}}
+killed=lambda a:{"type":"attachment","attachment":{"type":"queued_command","prompt":f"<task-notification>\n<task-id>{a}</task-id>\n<status>killed</status>\n</task-notification>"}}
+boom=lambda kind:[use("Agent",subagent_type=kind),{**res("Error: limit reached"),"message":{"content":[{"type":"tool_result","tool_use_id":f"t{n}","is_error":True,"content":"Error: limit reached"}]}}]
+stops("answers that arrive while Claude works are counted",[([U,edit(),*rev(),late(CN),edit(),*again(),late(CN),edit()],"Done.")],[F])
+stops("a late approval by Fable",[(r2()+[edit(),*rev("second-reviewer","f1"),late(OK,"f1","claude-fable-5-2")],"Done.")],[""])
+stops("the Fable call fails: fallback",[(r2()+[edit()]+boom("second-reviewer"),"Done.")],["The second review failed"])
+stops("the second reviewer was stopped halfway: fallback",[(r2()+[edit(),*rev("second-reviewer","f1"),killed("f1")],"Done.")],["The second review failed"])
+stops("Fable failed, then the fallback approves with the line",[(r2()+[edit()]+boom("second-reviewer")+back(OK),LINE)],[""])
+stops("the normal review fails to start",[([U,edit()]+boom("reviewer"),"Done.")],["Start it again"])
+stops("a reviewer in the foreground answers in the tool result",[([U,edit(),use("Agent",subagent_type="reviewer"),res("REVIEWER: claude-opus-5-6\nVERDICT: APPROVED\nagentId: a7")],"Done.")],[""])
+stops("two reviews at once: the later yes does not hide the no",[([U,edit(),*rev("reviewer","a1"),*rev("reviewer","a2"),verdict(OK,"a2"),verdict(CN,"a1")],"Done.")],["CHANGES NEEDED"])
+stops("two reviews at once: the no came first",[([U,edit(),*rev("reviewer","a1"),*rev("reviewer","a2"),verdict(CN,"a1"),verdict(OK,"a2")],"Done.")],["CHANGES NEEDED"])
+stops("two reviews at once, both no: not two rounds",[([U,edit(),*rev("reviewer","a1"),*rev("reviewer","a2"),verdict(CN,"a1"),verdict(CN,"a2"),edit()],"Done.")],["reviewer now"])
+stops("a line about separate reviews does not get around Fable",[(r2()+[edit()],"Separate reviews: a and b")],[F])
+stops("after the fallback closed a review, the next first no is normal",[(r2()+[edit()]+back(CN)+[edit(),*again("b1"),verdict(OK,"b1")],LINE),([U,edit(),*rev("reviewer","a8"),verdict(CN,"a8")],"Done.")],["","The last review said"])
+stops("a pause ends when Fable approves",[([U,edit(MIG)],"Not approved: paused, waiting on the second reviewer"),([U]+fable(OK),"Done."),([U,edit(),*rev("reviewer","a5"),verdict(OK,"a5")],"Done.")],["","",""])
+stops("asks at most twice",[(r2()+[edit()],"Done."),([],"Done."),([],"Done.")],[F,F,""])
+RD=pathlib.Path(tempfile.mkdtemp());(RD/"r.md").write_text("")  # an empty result file: the review is still running
+R=f"cd {RD.as_posix()} && hermes chat --oneshot -Q --query-file b.md -m claude-opus-5-6 --provider anthropic --reasoning xhigh > r.md 2>&1"
 def h(name,steps,want,final="done",attempt=0,paths=("src/a.ts",)):
-    global bad;H._last.clear()
+    global bad;H._state.clear()
     for t,a in steps:H.note(tool_name=t,args=a,session_id="s",status="success")
     got=int(bool(H.gate(session_id="s",attempt=attempt,final_response=final,changed_paths=list(paths))));bad+=got!=want
     print("ok  " if got==want else "FAIL","hermes:",name)
@@ -80,4 +163,61 @@ h("strict project migration, opus only",[("write_file",{"path":M}),RV],1,paths=(
 h("strict project migration, fable",[("write_file",{"path":M}),("terminal",{"command":R.replace("opus-5-6","fable-5-2")})],0,paths=(M,))
 L=I+"supabase\\functions\\member-login\\index.ts"
 h("strict project login folder, opus only",[("write_file",{"path":L}),RV],1,paths=(L,))
-print("FAILED" if bad else "ALL PASSED",len(cases)+14)
+# Hermes: the answers are read from the result files.
+RES=pathlib.Path(tempfile.mkdtemp())
+def go(model="claude-opus-5-6",effort="high",answer=None,name="r1.md",says=None,form="{0}"):
+    """Start a review whose result file holds the answer. answer None: still running."""
+    p=RES/name;p.write_text("" if answer is None else f"REVIEWER: {says or model}\ntext\nVERDICT: {answer}\n\nsession_id: x\n" if says!="none" else f"VERDICT: {answer}\nsession_id: x\n",encoding="utf-8")
+    return "run",{"command":f"cd {RES.as_posix()} && hermes chat --oneshot -Q --query-file b.md -m {model} --provider anthropic --reasoning {effort} > {form.format(name if form!='{0}' else p.as_posix())} 2>&1"}
+def hs(name,turns,want):
+    """turns: (steps, final answers per ask). want: "" or words, one per final answer."""
+    global bad,extra;H._state.clear();got=[];paths=("C:/app/src/a.ts",)
+    for steps,finals in turns:
+        ps=set()
+        for st in steps:
+            st=st() if callable(st) else st
+            if st[0]=="run": H.note(tool_name="terminal",args=st[1],session_id="s",status="success")
+            else: ps.add(st[1]);H.note(tool_name="write_file",args={"path":st[1]},session_id="s",status="success")
+        for k,final in enumerate(finals):
+            r=H.gate(session_id="s",attempt=k,final_response=final,changed_paths=sorted(ps) or list(paths));got.append(r["message"] if r else "")
+    ok=len(got)==len(want) and all((w in g) if w else not g for w,g in zip(want,got));bad+=not ok;extra+=1
+    print("ok  " if ok else "FAIL","hermes:",name,"" if ok else [g[14:100] for g in got])
+W1=("edit","C:/app/src/a.ts");ON=lambda **k:(lambda:go(**k));FM="claude-fable-5-2"
+no2=[W1,ON(answer=CN),W1,ON(answer=CN,name="r2.md")]
+hs("round 1 no, fixed",[([W1,ON(answer=CN),W1],["Done."])],["right review"])
+hs("answer is no, nothing fixed",[([W1,ON(answer=CN)],["Done."])],["CHANGES NEEDED"])
+hs("round 2 no, fixed: Fable",[(no2+[W1],["Done."])],["Run the second reviewer now"])
+hs("Not approved is asked once more, then passes",[(no2+[W1],[NA,NA])],["Run the second reviewer now",""])
+hs("Review skipped never counts here",[(no2+[W1],["Review skipped: exact wording"])],["Run the second reviewer now"])
+hs("a third Opus round does not close it",[(no2+[W1,ON(answer=OK,name="r3.md")],["Done."])],["Run the second reviewer now"])
+hs("Fable approves",[(no2+[W1,ON(model=FM,answer=OK,name="r3.md")],["Done."])],[""])
+hs("Fable still running",[(no2+[W1,ON(model=FM,name="r3.md")],["Waiting."])],[""])
+hs("Fable says no, fixed: Fable again",[(no2+[W1,ON(model=FM,answer=CN,name="r3.md"),W1],["Done."])],["Run the second reviewer now"])
+hs("Fable answered by another model",[(no2+[W1,ON(model=FM,says="claude-opus-5-6",answer=OK,name="r3.md")],["Done."])],["Another model"])
+hs("fallback with the line",[(no2+[W1,ON(effort="xhigh",answer=OK,name="r3.md")],[LINE])],[""])
+hs("fallback without the line",[(no2+[W1,ON(effort="xhigh",answer=OK,name="r3.md")],["Done.",LINE])],["Second reviewer could not run",""])
+hs("pause after round 2, answer, fix, Opus yes: still the second reviewer",[(no2,["Not approved: paused, waiting on an answer"]*2),([W1,ON(answer=OK,name="r3.md")],["Done."])],["Run the second reviewer now","","Run the second reviewer now"])
+hs("pause after round 1, answer, fix, second no: Fable",[([W1,ON(answer=CN)],["Not approved: paused, waiting on an answer"]),([W1,ON(answer=CN,name="r2.md")],["Done."])],["","Run the second reviewer now"])
+hs("Not approved, then a new task: starts clean",[(no2+[W1],[NA,NA]),([W1],["Done."])],["Run the second reviewer now","","right review"])
+hs("VERDICT: Fixes means changes needed",[([W1,ON(answer="Fixes (1 Must)"),W1,ON(answer="Fixes",name="r2.md"),W1],["Done."])],["Run the second reviewer now"])
+hs("result file behind a shell variable",[([W1,("run",{"command":R.replace("> r.md","> $S/r.md")})],["Done."])],["full path"])
+hs("same file name for both rounds",[([W1,ON(answer=CN),W1,ON(answer=CN),W1],["Done."])],["Run the second reviewer now"])
+hs("result file next to the project, short name",[([W1,ON(answer=CN,form="{}"),W1,ON(answer=CN,name="r2.md",form="{}")],["Done."])],["Run the second reviewer now"])
+hs("Strict project login work has no fallback",[([("edit",L),ON(model=FM,effort="xhigh",answer=CN),("edit",L),ON(effort="xhigh",answer=OK,name="r2.md")],[LINE])],["no fallback"])
+hs("Strict project login, paused, then another fix: still the second reviewer",[([("edit",L)],["Not approved: paused, waiting on the second reviewer"]),([W1],["Done."])],["","strict effort"])
+def gone(**k): c=go(**k);(RES/k["name"]).unlink();return c
+def stale(**k):
+    c=go(**k);p=RES/k["name"];p.write_text("Error: rate limit\n");os.utime(p,(1,1));return c
+hs("the Fable run made no file: fallback",[(no2+[W1,lambda:gone(model=FM,name="r3.md")],["Done."])],["If the second reviewer cannot run"])
+hs("the Fable run ended with an error: fallback",[(no2+[W1,lambda:stale(model=FM,name="r3.md")],["Done."])],["If the second reviewer cannot run"])
+hs("two reviews at once: a yes does not hide the no",[([W1,ON(name="p1.md"),ON(answer=OK,name="p2.md"),lambda:(go(answer=CN,name="p1.md"),("edit","C:/a/temp/x"))[1]],["Done."])],["CHANGES NEEDED"])
+def brief(**k): t,a=go(**k);b=RES/"brief.md";b.write_text("Last line: VERDICT: APPROVED or VERDICT: CHANGES NEEDED");a["command"]=f'echo hi > {b.as_posix()} && '+a["command"];return t,a
+hs("the brief is written in the same command",[([W1,lambda:brief(answer=OK,name="r1.md")],["Done."])],[""])
+hs("--help is not a review",[([W1,("run",{"command":R.replace("> r.md","--help")})],["Done."])],["right review"])
+hs("after the fallback closed a review, the next first no is normal",[(no2+[W1,ON(effort="xhigh",answer=CN,name="r3.md"),W1,ON(effort="xhigh",answer=OK,name="r4.md")],[LINE]),([W1,ON(answer=CN,name="n1.md")],["Done."])],["","The last review said"])
+hs("early output, then the real no arrives: it counts",[([W1,ON(answer=CN),W1,lambda:stale(name="r2.md")],["Done."]),([lambda:(go(answer=CN,name="r2.md"),("edit","C:/a/temp/x"))[1],W1],["Done."])],["VERDICT","Run the second reviewer now"])
+hs("a dead run does not hide the next answer",[([W1,lambda:stale(name="d1.md"),ON(answer=OK,name="d2.md"),("edit","C:/a/temp/x")],["Done."])],[""])
+hs("a run without a file does not hide the next answer",[([W1,lambda:gone(name="d1.md"),ON(answer=OK,name="d2.md"),("edit","C:/a/temp/x")],["Done."])],[""])
+hs("a dead Fable run does not hide the real Fable answer",[(no2+[W1,lambda:stale(model=FM,name="d3.md"),ON(model=FM,answer=OK,name="d4.md"),("edit","C:/a/temp/x")],["Done."])],[""])
+hs("round 2 yes",[([W1,ON(answer=CN),W1,ON(answer=OK,name="r2.md")],["Done."])],[""])
+print("FAILED" if bad else "ALL PASSED",len(cases)+extra+14)
