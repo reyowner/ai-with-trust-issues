@@ -50,6 +50,8 @@ These are my rules, written for how I work. Read [the main one](claude/CLAUDE.md
 3. **Round 2 still says no?** A second reviewer always steps in, a different model if your plan has one. It checks the open problems and every fix made since, even when the AI says it's all fixed. Up to 3 rounds.
 4. **Still not approved?** It stops and comes to me.
 
+Round 1 checks everything. Later rounds check only the open problems, the fixes and what they touch. And if a fix causes a new bug, the AI looks for a simpler design instead of patching the patch.
+
 Why step 3 is strict: an AI once fixed the last problems itself, called them closed, and its fix had opened a new one.
 
 An important claim without proof counts as an open problem. And if the AI changes files and forgets the review, an automatic check sends it back.
