@@ -14,7 +14,7 @@ In Claude and Hermes they usually start by themselves when what you say fits. If
 
 | Skill | What it is for |
 |---|---|
-| [`clear-prompt`](clear-prompt/SKILL.md) | make a messy request clear, push back when it seems wrong, help decide when I sound unsure |
+| [`clear-prompt`](clear-prompt/SKILL.md) | make a messy request clear, stop until I say go, push back when it seems wrong, help decide when I sound unsure |
 | [`full-sweep`](full-sweep/SKILL.md) | check everything again properly, with proof, when I ask "are you sure?" |
 | [`app-version-cycle`](app-version-cycle/SKILL.md) | take an app from an idea or phone feedback to a tested version |
 | [`ticket-close-out`](ticket-close-out/SKILL.md) | find out if a task is really done, or exactly what is left |

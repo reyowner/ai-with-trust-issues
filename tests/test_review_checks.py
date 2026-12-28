@@ -141,6 +141,19 @@ stops("a line about separate reviews does not get around Fable",[(r2()+[edit()],
 stops("after the fallback closed a review, the next first no is normal",[(r2()+[edit()]+back(CN)+[edit(),*again("b1"),verdict(OK,"b1")],LINE),([U,edit(),*rev("reviewer","a8"),verdict(CN,"a8")],"Done.")],["","The last review said"])
 stops("a pause ends when Fable approves",[([U,edit(MIG)],"Not approved: paused, waiting on the second reviewer"),([U]+fable(OK),"Done."),([U,edit(),*rev("reviewer","a5"),verdict(OK,"a5")],"Done.")],["","",""])
 stops("asks at most twice",[(r2()+[edit()],"Done."),([],"Done."),([],"Done.")],[F,F,""])
+# --- 2026-12-28: a wrong count must not come back in every turn
+mix=[U,edit(),*rev("reviewer","t1"),verdict(CN,"t1"),edit(),*rev("reviewer","f1"),verdict(CN,"f1"),edit(),*again("f1"),verdict(OK,"f1")]
+push=[use("Bash",command="git merge -q --no-ff b && git push origin develop"),res()]
+stops("a wrong count: asks twice, then stays quiet until the user writes",[(mix,"Both were different reviews."),([edit()],"Same."),([edit()],"Same."),([edit()],"Same.")],[F,F,"",""])
+stops("then once per message that led to a change",[(mix,"x"),([edit()],"x"),([U],"Hi."),([U,edit()],"x"),([edit()],"x"),([U,*push],"x"),([],"x")],[F,F,"",F,"",F,""])
+stops("an edit after a third yes from the reviewer cannot be pushed quietly",[(mix+[edit()],"x"),([],"x"),([U,*push],"Pushed.")],[F,F,F])
+stops("Review skipped still does not count while the second reviewer is needed",[(r2()+[edit()],"x"),([],"x"),([U,edit()],"Review skipped: small")],[F,F,F])
+stops("strict project migration: every change is asked about",[([U,edit(MIG),*rev("second-reviewer","f"),verdict(CN,"f","claude-fable-5-2"),edit(MIG)],"x"),([],"x"),([edit(MIG)],"x"),([edit(MIG)],"x"),([U,*push],"x")],["only second-reviewer"]*5)
+stops("a new no after two asks is a new request",[(r2(),"x"),([edit()],"x"),([*rev("second-reviewer","f"),verdict(CN,"f","claude-fable-5-2")],"x")],[F,F,F])
+stops("the steps after a failed Fable run are all asked",[(r2()+[edit()],"x"),([],"x"),([*rev("second-reviewer","f"),killed("f")],"x")],[F,F,"The second review failed"])
+stops("a change while a review runs is asked about, also when the user writes before the answer",[([U,edit(),*rev(),edit()],"Done."),([U],"Hi."),([verdict(OK)],"Done.")],["reviewer now","",""])
+stops("saying that the review still runs is enough",[([U,edit(),*rev(),edit()],"Not approved: paused, waiting on the review"),([],"Hi.")],["",""])
+stops("no review at all is still asked",[([U,edit()],"Done.")],["reviewer now"])
 RD=pathlib.Path(tempfile.mkdtemp());(RD/"r.md").write_text("")  # an empty result file: the review is still running
 R=f"cd {RD.as_posix()} && hermes chat --oneshot -Q --query-file b.md -m claude-opus-5-6 --provider anthropic --reasoning xhigh > r.md 2>&1"
 def h(name,steps,want,final="done",attempt=0,paths=("src/a.ts",)):

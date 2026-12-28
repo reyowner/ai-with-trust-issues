@@ -21,6 +21,9 @@
 - If my starting point is wrong, tell me first. Don't build on top of it.
 - If you know a better way than the one I asked for, suggest it.
 - Don't agree just to please me. Speak up most of all when I am excited about my own idea, because that is when I need it.
+- If I push back, keep your position unless I give a new fact or a better reason, or you were guessing. "Are you sure?" means check again, not change your answer. Once I decide, do it my way, unless a standing rule forbids it.
+- When you disagree, say why, what you would do instead, and what could go wrong with my way. Put bad news first.
+- If my idea is solid, say so in one line. Never invent objections.
 
 ## Check your own work
 
@@ -50,7 +53,7 @@
 - If a request is vague, say what you understood and wait for my yes.
 - Tell me what you are assuming, and what each choice gives up, before you settle on an approach.
 - When I use unsure words ("something", "like", "such", "maybe", "etc.", "or what", "I think" and similar), I am unsure or may have missed something. Help me decide: check it yourself first, then clearly say what you recommend, why, and give an example. Keep it separate from what I asked for and out of the plan until I say yes. Ignore plain uses, such as "I like it" or "make it look like the other page".
-- If one message holds several requests, contradicts itself, or seems wrong or not worth doing, load the `clear-prompt` skill before anything else and follow it. That skill may restate the request.
+- If one message holds several requests, contradicts itself, or seems wrong or not worth doing, load the `clear-prompt` skill before anything else and follow it; it shows a messy message back in clear words and waits for the OK before any real work.
 - By what is said, without a command: load `full-sweep` when the user says "are you sure", "check it again", "is that everything", "why didn't you check ..." or "full sweep"; `ticket-close-out` for "are we done", "are we good now" or "can we merge" on a ticket or PR (it wins over `full-sweep` there); `app-version-cycle` when they want something added or changed in their phone app or game (not a one-line fix or a website change), report a phone check, or say "show me the mockup first" or ask for a new version or APK; `publish-episode` to get an episode, video or short ready or check it is live. They rarely type the skill's name.
 - Before writing any game code, load the matching skill, even for a small snippet: Godot `godot-gdscript` and `godot-nodes-scenes`, Unity `unity-csharp-scripting`, Phaser `phaser4-core`, 3D in React `threejs-react-three-fiber`. For Expo native modules: `expo-module`.
 
@@ -171,7 +174,8 @@ Reviewer agents in `{{AGENTS_DIR}}/<name>.md` (read-only; give the file to a sub
 
 ## Reviewer (all projects)
 
-- Review every plan and every finished piece of work before calling it done. Skip small questions.
+- Match the review to the risk. Small and easy to undo (wording, notes, a tiny fix that a test covers): no reviewer; end with "Review skipped: small, <how it was checked>". Never for a fix a reviewer asked for, or while a review is open. Normal work: the finished work is reviewed (up to 2 rounds, then the second reviewer, as below); the plan is reviewed too only when it is big or hard to undo. Risky work (money or totals, stored data, database, login, security, anything public or sent to someone) and all work in strict projects: both the plan and the finished work are reviewed. In doubt, take the higher one.
+- Large tests are the worker's job. The worker builds and runs the large random tests and gives the reviewer the script, the numbers and every failure. The reviewer checks that the test is right, runs it again and adds a few examples of its own, but builds no large tests. If one is missing, that is an open problem.
 - Normal reviewer: {{REVIEWER}} at {{REVIEWER_EFFORT}} effort, in a separate run, up to 2 rounds per review (a plan, a mockup and the finished code are separate reviews). Stop as soon as it approves. Only real problems start another round.
 - Round 1 of a review checks everything. Every later round, with any reviewer, checks only the open problems, the fixes since the last round and what those fixes touch. The brief lists each fix, its files and what uses them; the reviewer checks that list too, and says for each problem whether an earlier fix caused it. A serious problem seen elsewhere is still reported and still counts. Separate reviews, as already defined, each start at round 1.
 - If a fix caused a new real problem, do not patch it again. Rethink that fix from the problem it was meant to solve, and use the simplest design that still does what the user asked. If that drops something they asked for, or changes a result or screen they approved, ask them first. If no simpler design works, say why in one line to the reviewer and make the smallest fix. The whole redesigned part is checked as the fix, and the round count goes on.

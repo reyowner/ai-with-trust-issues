@@ -46,7 +46,7 @@ These are my rules, written for how I work. Read [the main one](claude/CLAUDE.md
 ## How it works
 
 1. **One AI does the work.** It is told to show proof, not only say "done".
-2. **A reviewer looks at it.** It gets my own words, the source files and the raw evidence, never the worker's opinion. It has up to 2 rounds and stops once it approves.
+2. **A reviewer looks at it.** It gets my own words, the source files and the raw evidence, never the worker's opinion. It has up to 2 rounds and stops once it approves. Small things that are easy to undo skip this step.
 3. **Round 2 still says no?** A second reviewer always steps in, a different model if your plan has one. It checks the open problems and every fix made since, even when the AI says it's all fixed. Up to 3 rounds.
 4. **Still not approved?** It stops and comes to me.
 
@@ -61,7 +61,9 @@ An important claim without proof counts as an open problem. And if the AI change
 
 | Case | Reviewer | Rounds |
 |---|---|---|
-| Normal work | Reviewer | Up to 2, stop once approved |
+| Small and easy to undo, such as wording or a tiny fix that a test covers | None. The AI says so and how it checked | |
+| Normal work | Reviewer, on the finished work. The plan too when it is big or hard to undo | Up to 2, stop once approved |
+| Risky work: money, stored data, login, security, anything public | Reviewer, on the plan and on the finished work | Up to 2 each |
 | Round 2 did not approve, or I ask | Second reviewer, always | Up to 3, on the open problems and every fix since |
 | The second reviewer can't run today | Its backup model, and the AI must tell me. Not for the strict work below: it stops and asks me | The same 3, together |
 | Database, login or security work in a strict project | Second reviewer, from the start, at xhigh effort | Up to 3 |
@@ -117,7 +119,7 @@ You don't have to remember commands. These five skills are my own, and they star
 
 | Say something like | What starts | What it does |
 |---|---|---|
-| "Maybe something like..." or five requests in one message | [`clear-prompt`](skills/clear-prompt/SKILL.md) | Makes the request clear without adding to it, says so when an idea seems wrong, and helps decide |
+| "Maybe something like..." or five requests in one message | [`clear-prompt`](skills/clear-prompt/SKILL.md) | Says the request back in clear words, then stops until I say go. It adds nothing, says so when an idea seems wrong, and helps decide |
 | "Are you sure?" "Check it again." | [`full-sweep`](skills/full-sweep/SKILL.md) | Checks every place the answer could be, shows proof, and says what was not covered |
 | "I want to add this to the app." "All good on my phone." | [`app-version-cycle`](skills/app-version-cycle/SKILL.md) | Mockup, my yes, build, test, one file and a short phone checklist |
 | "Are we done here?" "Can we merge it?" | [`ticket-close-out`](skills/ticket-close-out/SKILL.md) | Done, or exactly what is left and who it waits on |
@@ -135,7 +137,7 @@ It would be strange to ask for blind trust here, so:
 
 - **A review is not a guarantee.** The check reads what the reviewer answered, not whether the answer was right.
 - **It can be late.** It runs at the end of a turn, so a commit may already have happened. It can also miss unusual file edits.
-- **It can be skipped.** The AI is told to say so with a line that starts with "Review skipped:", or "Not approved:" once two rounds said no. The check also stops asking after two tries.
+- **It can be skipped.** The AI is told to say so with a line that starts with "Review skipped:", or "Not approved:" once two rounds said no. The check also stops asking after two tries. While the second reviewer is needed, it asks once more after each new message from me that led to a change. Strict work is asked about on every change.
 - **The reviewer can share a blind spot.** It is the same model as the worker, in a separate run, so it can miss the same things. If your plan has no second model, that is true for the second reviewer too.
 - **Not tested yet:** the review check in a real Codex chat (it passed tests with made-up input), and a real new device. On Mac and Linux, setup and its tests run automatically on GitHub's machines, but nobody has used it there with the real apps yet.
 
