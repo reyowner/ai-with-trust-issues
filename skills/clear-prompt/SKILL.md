@@ -1,6 +1,6 @@
 ---
 name: clear-prompt
-description: Turn the user's messy or doubtful request into a short clear one before acting, without adding anything, and push back honestly when it seems wrong. Use when the user types clear-prompt, when one message holds several requests ("Also, I wanna add this"), contradicts itself or leaves out a choice that changes the result, when unsure words such as "something" or "maybe" show the user needs help deciding, or when a message is clear but rests on a wrong fact or asks for something that makes no sense or is not worth doing. Load it before any other skill. Skip it for one clear, sound request and for simple questions.
+description: Turn the user's messy or doubtful request into a short clear one without adding anything, then stop and wait for the OK before any real work, and push back honestly when it seems wrong. Use when the user types clear-prompt, when one message holds several requests ("Also, I wanna add this"), contradicts itself or leaves out a choice that changes the result, when unsure words such as "something" or "maybe" show the user needs help deciding, or when a message is clear but rests on a wrong fact or asks for something that makes no sense or is not worth doing. Load it before any other skill. Skip it for one clear, sound request and for simple questions.
 ---
 
 # Clear prompt
@@ -32,12 +32,25 @@ For each unsure word, work out what it points at: a choice the user has not made
 - Put it under `My suggestions`, never in the numbered list. It becomes part of the work only after the user says yes.
 - Start with what changes the result most, and group words that point at the same thing. If you checked and nothing is missing, say so in one line; do not invent a gap.
 
-## 4. Continue or stop
+## 4. Stop and wait, or continue
 
-- Small and clear after restating: show the list in brief and carry on.
-- Something is off, unclear in a way that changes the result, big, or risky: ask one question, with your recommendation, and wait. The user decides. Once they have heard the concern and chosen, do it their way, unless a standing rule forbids it.
-- Write any plan from the numbered list only. Keep each suggestion as a separate optional extra that the user can accept or refuse on its own. Something already in the list is not a suggestion.
-- A suggestion that does not affect the work does not hold it up: carry on with the clear part.
+**A messy message: stop.** It is messy when requests are tangled together, when you had to guess what a part means, when an unsure word changes the result, or when something is unclear, off, big or risky. Show the list and end the turn, so the user can correct it before anything is built on it.
+
+- Until the answer comes, only look things up to understand the message. No edits, no plan, no messages, no command that changes something, and no helper agents except the check in step 5.
+- End with one question: "Is this right? Say go, or tell me what to change, for example: 2, only on the phone." When something is unclear or off, ask about that instead, with your recommendation. If the app has answer buttons, offer them.
+- After "go", start. After a correction, show only the lines that changed and start; stop again only when the correction itself is unclear.
+- The user decides. Once they have heard a concern and chosen, do it their way, unless a standing rule forbids it.
+
+**Continue without stopping** when it is:
+
+- one clear, sound request, or a few plain steps such as "merge it and delete the branch", also when it holds a habit word that changes nothing;
+- the answer to a question you asked, or a pick from your options. If the same message adds a messy new request, do the answered part and stop for the new one;
+- only a question: answer it;
+- a run nobody is watching, such as a scheduled task. Then say what you assumed.
+
+For both:
+
+- Write any plan from the numbered list only. Keep each suggestion as a separate optional extra that the user can accept or refuse on its own; "go" covers the list, not the suggestions. Something already in the list is not a suggestion.
 - Standing rules still apply, such as showing a plan before multi-step work.
 
 ## 5. Review, only for big or risky work
@@ -54,4 +67,4 @@ Give the normal reviewer (see the standing reviewer rule) the original message a
 >
 > **My suggestions** (not in your request): I recommend ... because ... For example, ... (leave out if there are no unsure parts)
 
-Then the one question, or the work. No headings beyond this, and no rewriting of messages the user did not ask about.
+Then the one question and stop, or the work. No headings beyond this, and no rewriting of messages the user did not ask about.
