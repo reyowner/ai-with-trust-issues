@@ -14,13 +14,16 @@ Fallback: a new reviewer with effort {{BACKUP_EFFORT}}, only with a visible line
 database, login or security work in a strict project.
 
 Limits: it proves a review ran, not that the review was right. It sees shell edits only through the
-patterns below. It asks at most twice per change, so it can never trap a session.
+patterns below. It asks at most twice per change, so it can never trap a session. The same request for the second reviewer comes at most twice, and
+then once more per message from the user that led to a change (2026-12-28: one wrong count came back in every turn). The second reviewer stays needed
+all the same. Database, login and security work in a strict project is asked about on every change.
 Off switch: create ~/.claude/learning/REVIEW_GATE_OFF.
 """
 import json
 import pathlib
 import re
 import sys
+import zlib
 
 BASE = pathlib.Path.home() / ".claude" / "learning"
 STATE = BASE / "state" / "review-gate"
@@ -112,8 +115,9 @@ def read(path, final=""):
              FALLBACK (approved, line for the user still missing), THIRD ROUND (approved, but the second reviewer was needed), FAILED (the run
              did not start or was stopped), or "" while it runs.
     need: The reviewer did not approve in two rounds, so only the second reviewer, the fallback or the user can close the review.
-    told: position of the last accepted line to the user; everything up to there is explained."""
-    s = {"change": 0, "review": 0, "text": "", "reviewer": "", "verdict": "", "need": False, "told": 0}
+    told: position of the last accepted line to the user; everything up to there is explained.
+    no, human: positions of the last "no" and of the user's last message."""
+    s = {"change": 0, "review": 0, "text": "", "reviewer": "", "verdict": "", "need": False, "told": 0, "no": 0, "human": 0}
     fails, paused, exit_line, last_cn, second_no = 0, False, False, 0, False
     calls, agents, starts, judged = {}, {}, {}, {}  # tool call -> kind, agent -> kind, agent -> start position, start -> verdict
 
@@ -168,7 +172,7 @@ def read(path, final=""):
                 s.update(need=False, verdict="")
                 fails, second_no = 0, False
             s["change"], s["text"] = 0, s["text"] if s["verdict"] == CN or s["need"] or paused else ""
-            exit_line = False
+            exit_line, s["human"] = False, pos
         for b in blocks(e):
             if b.get("type") == "tool_use":
                 name, args = b.get("name", ""), b.get("input") or {}
@@ -208,6 +212,7 @@ def read(path, final=""):
                         s["verdict"] = "FAILED"
     if final:
         said(final, pos + 1)
+    s["no"] = last_cn
     return s
 
 
@@ -216,7 +221,8 @@ FALLBACK_HELP = (" If the second reviewer cannot run (error, weekly limit used u
 
 
 def problem(path, final=""):
-    """Return (position, what is missing, whether the user was already told, whether the second reviewer is needed)."""
+    """Return (position, what is missing, whether the user was already told, whether the second reviewer is needed, and for a request that may not
+    repeat: the last "no", the user's last message and whether something changed after it)."""
     s = read(path, final)
     change, review, verdict = s["change"], s["review"], s["verdict"]
     sensitive, at = is_sensitive(path, s["text"]), max(change, review)
@@ -254,25 +260,31 @@ def problem(path, final=""):
     elif verdict == "OTHER MODEL":
         why = ("Another model answered as second-reviewer. For database, login or security work in a strict project, end with \"Not approved: paused, waiting on the second reviewer\"; "
                "otherwise tell the user which model really checked it, or run reviewer.")
-    return (at, why, told, s["need"]) if why else (0, "", told, s["need"])
+    once = (s["no"], s["human"], change > 0) if s["need"] and not sensitive else None
+    return (at, why, told, s["need"], once) if why else (0, "", told, s["need"], None)
 
 
 def main():
     if (BASE / "REVIEW_GATE_OFF").exists():
         return
     data = json.loads(sys.stdin.buffer.read().decode("utf-8"))
-    pos, why, told, need = problem(data["transcript_path"], data.get("last_assistant_message") or "")
+    pos, why, told, need, once = problem(data["transcript_path"], data.get("last_assistant_message") or "")
     if not why:
         return
     sid = re.sub(r"[^\w-]", "", str(data.get("session_id") or "unknown"))
     f = STATE / sid
     seen = f.read_text().split() if f.exists() else []
-    count = int(seen[1]) if len(seen) == 2 and seen[0] == str(pos) else 0
+    key = str(pos)
+    if once:
+        key = f"{once[0]}/{zlib.crc32(why.encode())}/{once[1]}"  # the same request, for the same "no", after the same message
+        if seen and seen[0] != key and seen[0].rsplit("/", 1)[0] == key.rsplit("/", 1)[0]:
+            seen = [key, "1" if once[2] else "2"]  # a new message from the user: once more, and only if something changed
+    count = int(seen[1]) if len(seen) == 2 and seen[0] == key else 0
     # While the second reviewer is needed, a line to the user is enough only after this check has asked once.
     if count >= 2 or (told and (count or not need)):
         return
     STATE.mkdir(parents=True, exist_ok=True)
-    f.write_text(f"{pos} {count + 1}")
+    f.write_text(f"{key} {count + 1}")
     print(json.dumps({"decision": "block", "reason": (
         f"[review gate] {why} The rule is in ~/.claude/rules/skill-router.md. " + (
             "\"Review skipped:\" does not count here. If the second reviewer and the fallback used their 3 rounds together, neither can run, the work is "
