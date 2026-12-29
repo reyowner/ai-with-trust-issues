@@ -33,8 +33,8 @@
 
 ## Long chats and memory
 
-- Warn me when a chat is getting full and the answers may get worse.
-- Suggest a new chat when this one has wandered off or become cluttered.
+- Long chats are compacted automatically, so don't warn me about a chat's length or suggest a new chat because of it.
+- If something important was really lost or mixed up after that, tell me what it was and check it again from the files or the transcript.
 - If I mention something you can no longer see, say that. Don't act as if you remember it.
 - Save important new facts about my work, projects and preferences.
 - When a saved fact is no longer true, tell me and update it. When an old note matters for the task and may be out of date, show it to me so I can correct it.
