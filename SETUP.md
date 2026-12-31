@@ -70,7 +70,7 @@ Hermes archives skills it wrote itself after 30 unused days. Protect one you wan
 ### Codex
 
 1. In the model picker, choose GPT-6.2 Sol and medium effort.
-2. Codex does not run a new hook until you trust it. In the Codex command line, type `/hooks`; in the app, look for "Review hooks" or Settings, Hooks. Read the four `review_check.py` entries and trust them. Until then the automatic review check is off. If setup changes them later, Codex asks you to trust them again. After you download a newer version of this repo, run setup again so the rules and the checks match.
+2. Codex does not run a new hook until you trust it. In the Codex command line, type `/hooks`; in the app, look for "Review hooks" or Settings, Hooks. Read the five `review_check.py` entries and trust them. Until then the automatic review check is off. If setup changes them later, Codex asks you to trust them again. After you download a newer version of this repo, run setup again so the rules and the checks match.
 
 The learning check, the weekly curator and the monthly skill check are for Claude only.
 

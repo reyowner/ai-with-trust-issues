@@ -2,7 +2,8 @@
 
 Codex calls this after a tool runs, when a subagent starts or stops, and when a turn ends. It keeps its own
 small record per session and does not read the transcript, because Codex does not promise a stable format for it.
-It proves a review ran and what it answered, not that the answer was right. It asks at most twice per change.
+It proves a review ran and what it answered, not that the answer was right. It asks at most twice per change, and again after
+each new message from the user, until the right review of the change ran or the user was told why not.
 Built from the Codex documentation and tested with made-up input, not yet inside a real Codex chat.
 Way out, visible to the user: "Review skipped: <reason>" or "Not approved: <problem>".
 Off switch: create ~/.ai-workbench/REVIEW_CHECK_OFF.
@@ -31,6 +32,11 @@ def changed(data):
         return "\n".join(p for p in paths if not shared.IGNORED.search(p))
     text = shared.change_text(tool, args if isinstance(args, dict) else {})
     return f"{data.get('cwd') or ''}\n{text}" if text else ""
+
+
+def names(data, text):
+    """How a change is named: its files, or the start of the command."""
+    return text.split("\n") if data.get("tool_name") == "apply_patch" else [shared.label(data.get("tool_name"), data.get("tool_input") or {}, text)]
 
 
 def needs_strict(text, cwd):
@@ -70,7 +76,7 @@ def answer(s, agent, text, start):
     elif v == "APPROVED" and agent == "reviewer" and s["need"]:
         v = "THIRD ROUND"
     elif v == "APPROVED":
-        s |= {"need": False, "fails": 0}
+        s |= {"need": False, "fails": 0, "edits": [e for e in s["edits"] if e[0] >= start]}
     if start == s["current"]:
         s["verdict"] = v
 
@@ -116,8 +122,9 @@ def main():
     file = HOME / "state" / "codex" / f"{name}.json"
     # pending: a change has no review yet. strict: it needs the strict reviewer, until that one approves. verdict: the last answer.
     # fails: rounds in which reviewer said no. need: only the second reviewer, the backup or the user can close it. told: the user knows.
+    # edits: [step, name, skipped] of every change since the last approved review started.
     fresh = {"pending": False, "strict": False, "kind": "", "verdict": "", "asked": 0, "fails": 0, "need": False, "told": False,
-             "step": 0, "last_no": 0, "current": 0, "starts": {}}
+             "step": 0, "last_no": 0, "current": 0, "starts": {}, "edits": []}
     s = dict(fresh)
     if file.exists():
         s |= json.loads(file.read_text(encoding="utf-8"))
@@ -129,7 +136,10 @@ def main():
         strict = bool(text) and needs_strict(text, str(data.get("cwd") or ""))
         approved = not s["pending"] and s["verdict"] in ("APPROVED", "FALLBACK") and (not strict or s["kind"] == STRICT)
         if text and not (approved and ships(data)):
-            s |= {"pending": True, "strict": strict or (s["strict"] and not (approved and s["kind"] == STRICT)), "verdict": "", "asked": 0, "told": False}
+            s |= {"pending": True, "strict": strict or (s["strict"] and not (approved and s["kind"] == STRICT)), "verdict": "", "asked": 0, "told": False,
+                  "edits": s["edits"] + [[s["step"], n, False] for n in names(data, text)]}
+    elif event == "UserPromptSubmit" and not s["need"] and any(not e[2] for e in s["edits"]):
+        s |= {"asked": 0, "told": False}  # still open: ask again after this message
     elif event == "SubagentStart" and agent in REVIEWERS and (agent == STRICT or not s["strict"]):
         s["step"] += 1
         s["starts"] = {**s["starts"], run: s["step"]}
@@ -139,22 +149,30 @@ def main():
     elif event == "Stop":
         final = data.get("last_assistant_message") or ""
         if s["verdict"] == "FALLBACK" and not s["strict"] and shared.FALLBACK_LINE.search(final):
-            s |= {"verdict": "APPROVED", "need": False, "fails": 0}
+            s |= {"verdict": "APPROVED", "need": False, "fails": 0, "edits": [e for e in s["edits"] if e[0] >= s["current"]]}
         why = missing(s)
         skipped, refused = shared.SKIPPED.search(final), re.search(r"^\W*Not approved:\W*\S", final, re.I | re.M)
         # While the second reviewer is needed, a line to the user is enough only after this check has asked once.
         if why and ((skipped and not s["need"]) or (refused and (s["asked"] or not s["need"]))):
-            s = {**s, "told": True} if skipped or shared.PAUSED.search(final) else dict(fresh)
+            paused = shared.PAUSED.search(final)
+            edits = s["edits"] if paused else [[*e[:2], True] for e in s["edits"]]
+            s = {**(s if skipped or paused else fresh), "told": bool(skipped or paused), "edits": edits}
             if skipped:
                 s |= {"pending": False, "strict": False, "kind": "", "verdict": ""}
         elif why and s["asked"] < 2 and not s["told"]:
             s["asked"] += 1
-            out = {"decision": "block", "reason": f"[review check] {why} " + (
+            last = (" This is the last time I ask before the next message. If it still gets no review, end with a line \"Not reviewed yet: <the files>\"."
+                    if s["asked"] == 2 and not s["need"] and shared.named(s["edits"]) else "")
+            out = {"decision": "block", "reason": f"[review check] {why}{shared.named(s['edits'])}{last} " + (
                 "\"Review skipped:\" does not count here. If the second reviewer and the backup used their 3 rounds together, neither can run, the work is paused, or the "
                 "user skipped the second reviewer, end with \"Not approved: <open problem>\", \"Not approved: paused, waiting on <what>\" or \"Not approved: the user "
                 "skipped the second reviewer: '<their exact words>'\", and name the fixes nobody checked." if s["need"] else
                 "If it truly needs no review (small, or unfinished), end with a line \"Review skipped: <reason>\". If the work waits on something, end with "
                 "\"Not approved: paused, waiting on <what>\".")}
+        elif why and s["asked"] == 2 and not s["told"] and (s["need"] or shared.named(s["edits"])):  # two asks were ignored: show it once, instead of going quiet
+            s["asked"] = 3
+            out = {"systemMessage": f"[review check]{shared.named(s['edits'])} " + (
+                "The second reviewer still has to check this." if s["need"] else "I will ask again after your next message.")}
     if json.dumps(s) != before:
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(json.dumps(s), encoding="utf-8")

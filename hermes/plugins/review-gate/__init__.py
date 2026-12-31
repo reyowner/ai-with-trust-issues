@@ -5,8 +5,10 @@ and reads finished result files; pre_verify fires just before Hermes finishes a 
 the review is missing, said no, or needs the second reviewer. When the reviewer did not approve in two rounds, only the second reviewer, the fallback or the user
 can close it: the worker once closed such a review itself and missed a real problem.
 Ways out, visible to the user: "Review skipped: <reason>" (not while the second reviewer is needed) or "Not approved: <problem>".
-Limits: Hermes calls it only in turns with write_file or patch edits, the count is lost when Hermes restarts, and it asks at
-most twice. It proves what the result file says, not that the answer was right.
+An edit stays open until the right review of it ran or the user was told why not (2026-12-31): Hermes calls pre_verify only in turns
+with write_file or patch edits, so pre_llm_call reminds the next turn, and transform_llm_output reads the answer and adds what is
+not reviewed. Open work is kept in a file, so a restart does not lose it.
+Limits: it sees only write_file and patch edits, and it asks at most twice per turn. It proves what the result file says, not that the answer was right.
 """
 import json
 import os
@@ -33,6 +35,7 @@ NOT_APPROVED = re.compile(r"^\W*Not approved:\W*\S", re.I | re.M)
 PAUSED = re.compile(r"^\W*Not approved:\W*paused\b", re.I | re.M)
 FALLBACK_LINE = re.compile(r"^\W*Second reviewer could not run:\W*\S", re.I | re.M)
 _state: dict = {}  # session_id -> what happened so far
+STATE = pathlib.Path(__file__).resolve().parents[2] / "review-gate-state"  # one small file per session with open work
 
 
 def config():
@@ -63,7 +66,44 @@ def is_sensitive(path):
 def fresh():
     # last: "edit" or the kind of the last review. fails: reviewer answers that asked for changes. quiet: the user was told, nothing new since.
     return {"last": "", "fails": 0, "need": False, "verdict": "", "sensitive": False, "quiet": False,
-            "waiting": [], "new": [], "last_path": "", "step": 0, "last_no": 0, "second_no": False}
+            "waiting": [], "new": [], "last_path": "", "step": 0, "last_no": 0, "second_no": False,
+            "edits": [], "asks": 0}  # edits: [step, path, skipped] of every edit since the last approved review started
+
+
+def recall(session_id):
+    """What happened so far in this session, also after a restart."""
+    if session_id not in _state:
+        try:
+            _state[session_id] = fresh() | json.loads(state_file(session_id).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            _state[session_id] = fresh()
+    return _state[session_id]
+
+
+def state_file(session_id):
+    return STATE / (re.sub(r"[^\w-]", "", str(session_id) or "none") + ".json")
+
+
+def keep(session_id):
+    """Save open work. Without a file the check still works, only a restart would lose it."""
+    s = _state[session_id]
+    try:
+        if s["edits"] or s["need"] or s["fails"]:
+            STATE.mkdir(parents=True, exist_ok=True)
+            state_file(session_id).write_text(json.dumps(s), encoding="utf-8")
+        else:
+            state_file(session_id).unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def named(edits):
+    """The edits no review has covered, as one sentence."""
+    paths = list(dict.fromkeys(e[1] for e in edits if not e[2]))
+    skipped = [p for p in dict.fromkeys(e[1] for e in edits if e[2]) if p not in paths]
+    short = lambda x, n: ", ".join(x[-n:]) + (f" and {len(x) - n} more" if len(x) > n else "")
+    return (f" Not reviewed yet: {short(paths, 8)}." if paths else "") + (
+        f" Skipped earlier, tell the reviewer about these too: {short(skipped, 5)}." if paths and skipped else "")
 
 
 def first(match):
@@ -131,6 +171,8 @@ def judge(s, kind, text, start):
     elif v == "APPROVED" and not (kind == "reviewer" and s["need"]):
         s.update(fails=0, need=False, second_no=False)
         s["sensitive"] = s["sensitive"] and kind != "second"
+        if not s["sensitive"]:
+            s["edits"] = [e for e in s["edits"] if e[0] >= start]
     if s["last"] == kind:
         s["verdict"] = v
 
@@ -160,7 +202,7 @@ def collect(s, ending=False):
 
 def note(tool_name="", args=None, session_id="", status="", result=None, **_):
     args = args if isinstance(args, dict) else {}
-    s = _state.setdefault(session_id, fresh())
+    s = recall(session_id)
     command = str(args.get("command") or "") if tool_name == "terminal" else ""
     kind = review_kind(command, s["need"])
     # The next round may use the same file name, so an older answer is read before the new run is noted.
@@ -172,6 +214,8 @@ def note(tool_name="", args=None, session_id="", status="", result=None, **_):
         s["sensitive"] = s["sensitive"] or is_sensitive(path)
         if not IGNORED.search(path) or s["need"]:  # with an open review every edit counts: mockups live in "work" folders too
             s.update(last="edit", verdict="", quiet=False)
+            s["edits"].append([s["step"], path, False])
+            keep(session_id)
     elif kind:
         path = result_file(command, args.get("workdir"))
         s["waiting"] = [w for w in s["waiting"] if w[1] != path] + ([(kind, path, s["step"] + 1)] if path else [])
@@ -184,6 +228,7 @@ def note(tool_name="", args=None, session_id="", status="", result=None, **_):
                 judge(s, kind, str(result).replace("\\n", "\n"), s["step"])
             else:
                 s["verdict"] = "NO FILE"
+        keep(session_id)
 
 
 FALLBACK_HELP = (" If the second reviewer cannot run (error, limit used up, or \"Extra usage\" went up), run a new review with the backup model from SOUL.md instead and put this line in your "
@@ -231,23 +276,24 @@ def missing(s, sensitive, paths):
 
 
 def gate(session_id="", attempt=0, final_response="", changed_paths=None, **_):
-    s = _state.setdefault(session_id, fresh())
+    s = recall(session_id)
     collect(s, ending=True)
     paths, final = [str(p) for p in changed_paths or [] if not IGNORED.search(str(p))], final_response or ""
     sensitive = s["sensitive"] or any(is_sensitive(p) for p in paths)
     if s["verdict"] == "FALLBACK" and FALLBACK_LINE.search(final) and not sensitive:
-        s.update(verdict="APPROVED", need=False, fails=0, second_no=False)
+        s.update(verdict="APPROVED", need=False, fails=0, second_no=False, edits=[])
     why = missing(s, sensitive, paths)
     if attempt >= 2 or not why or s["quiet"]:
         return None
     # While the second reviewer is needed, a line to the user is enough only after this check has asked once.
     if (SKIPPED.search(final) and not s["need"]) or (NOT_APPROVED.search(final) and (attempt or not s["need"])):
+        told(s, final)
         if NOT_APPROVED.search(final) and not PAUSED.search(final):
-            s.update(fresh())  # the next work starts clean; a pause keeps the count
-        else:
-            s["quiet"] = True
+            s.update(fresh(), edits=s["edits"])  # the next work starts clean; a pause keeps the count
+        keep(session_id)
         return None
-    return {"action": "continue", "message": f"[review gate] {why} " + (
+    s["asks"] = attempt + 1
+    return {"action": "continue", "message": f"[review gate] {why}{named(s['edits'])} " + (
         "\"Review skipped:\" does not count here. If the second reviewer and the fallback used their 3 rounds together, neither can run, the work is paused, or the user skipped "
         "the second reviewer, end with \"Not approved: <open problem>\", \"Not approved: paused, waiting on <what>\" or \"Not approved: the user skipped the second reviewer: '<their exact words>'\", "
         "and name the fixes nobody checked." if s["need"] else
@@ -255,6 +301,46 @@ def gate(session_id="", attempt=0, final_response="", changed_paths=None, **_):
         "\"Not approved: paused, waiting on <what>\".")}
 
 
+def told(s, final):
+    """The user was told: quiet for now. Only a pause keeps the edits open."""
+    s["quiet"] = True
+    if not PAUSED.search(final):
+        s["edits"] = [[*e[:2], True] for e in s["edits"]]
+
+
+def still_open(s):
+    collect(s, ending=True)
+    paths = [e[1] for e in s["edits"] if not e[2]]
+    return missing(s, s["sensitive"], paths) if paths else ""
+
+
+def remind(session_id="", **_):
+    """A new message: what is still open comes back, also in a turn without edits. While the second reviewer is needed nothing is added,
+    because asking more there caused false alarms; the need itself stays."""
+    s = recall(session_id)
+    why = still_open(s)
+    s["asks"] = 0
+    if s["need"] or not why:
+        return None
+    s["quiet"] = False
+    return {"context": f"[review gate] Still open from before this message: {why}{named(s['edits'])} First do what the user asks now, then this. If it truly needs no review, "
+                       "end with a line \"Review skipped: <reason>\"; if it waits on something, with \"Not approved: paused, waiting on <what>\"."}
+
+
+def show(response_text="", session_id="", **_):
+    """The final answer: read what the user was told, and add the edits that are still not reviewed."""
+    s = recall(session_id)
+    why = still_open(s)
+    if not s["need"] and (SKIPPED.search(response_text) or NOT_APPROVED.search(response_text)):
+        told(s, response_text)
+    keep(session_id)
+    if not why or s["quiet"] or NOT_APPROVED.search(response_text) or (s["need"] and s["asks"] < 2):
+        return None
+    return f"{response_text}\n\n{named(s['edits']).strip()}" + (" The second reviewer still has to check this." if s["need"] else "")
+
+
 def register(ctx):
+    ctx.register_hook("pre_llm_call", remind)
+    ctx.register_hook("transform_llm_output", show)
     ctx.register_hook("post_tool_call", note)
     ctx.register_hook("pre_verify", gate)

@@ -13,8 +13,11 @@ Way out, always visible to the user: a line "Review skipped: <reason>" or "Not a
 Fallback: a new reviewer with effort {{BACKUP_EFFORT}}, only with a visible line "Second reviewer could not run: <reason>", never for
 database, login or security work in a strict project.
 
+An unreviewed edit stays open until the right review of it ran or the user was told why not (2026-12-31). Before, the next message
+made this check forget it. Files changed since the last approved review started are named, skipped ones too.
+
 Limits: it proves a review ran, not that the review was right. It sees shell edits only through the
-patterns below. It asks at most twice per change, so it can never trap a session. The same request for the second reviewer comes at most twice, and
+patterns below. It asks at most twice per change, and that count starts again after each message from the user, so it can never trap a session. The same request for the second reviewer comes at most twice, and
 then once more per message from the user that led to a change (2026-12-28: one wrong count came back in every turn). The second reviewer stays needed
 all the same. Database, login and security work in a strict project is asked about on every change.
 Off switch: create ~/.claude/learning/REVIEW_GATE_OFF.
@@ -50,6 +53,7 @@ SKIPPED = re.compile(r"^\W*Review skipped:\W*\S", re.I | re.M)
 PAUSED = re.compile(r"^\W*Not approved:\W*paused\b", re.I | re.M)
 FALLBACK_LINE = re.compile(r"^\W*Second reviewer could not run:\W*\S", re.I | re.M)
 ENDED = re.compile(r"<task-id>(\w+)</task-id>.*?<status>(?!completed)\w+</status>", re.S)
+LEADING_CD = re.compile(r"^(?:\s*cd\s[^&;\n]*(?:&&|;|\n)\s*)+")
 CN = "CHANGES NEEDED"
 
 
@@ -89,6 +93,23 @@ def change_text(name, args):
     return name if MCP_CHANGE.search(name) else ""
 
 
+def label(name, args, text):
+    """How a change is named to the user and the reviewer: the file, or the start of the command."""
+    if name in EDIT_TOOLS:
+        return text
+    command = LEADING_CD.sub("", str(args.get("command") or text))  # the folder says nothing about the change
+    return f"`{' '.join(command.split())[:60]}`"
+
+
+def named(edits):
+    """The changes no review has covered, as one sentence. edits: [position, name, skipped]."""
+    names = list(dict.fromkeys(e[1] for e in edits if not e[2]))
+    skipped = [n for n in dict.fromkeys(e[1] for e in edits if e[2]) if n not in names]
+    short = lambda x, n: ", ".join(x[-n:]) + (f" and {len(x) - n} more" if len(x) > n else "")
+    return (f" Not reviewed yet: {short(names, 8)}." if names else "") + (
+        f" Skipped earlier, tell the reviewer about these too: {short(skipped, 5)}." if names and skipped else "")
+
+
 def verdict_of(text):
     """The last "VERDICT:" in an answer. Anything but a clear approval, such as "VERDICT: Fixes", means changes are needed."""
     found = VERDICT.findall(text)
@@ -124,18 +145,27 @@ def read(path, final=""):
              did not start or was stopped), or "" while it runs.
     need: The reviewer did not approve in two rounds, so only the second reviewer, the fallback or the user can close the review.
     told: position of the last accepted line to the user; everything up to there is explained.
-    no, human: positions of the last "no" and of the user's last message."""
-    s = {"change": 0, "review": 0, "text": "", "reviewer": "", "verdict": "", "need": False, "told": 0, "no": 0, "human": 0}
+    no, human: positions of the last "no" and of the user's last message.
+    edits: [position, name, skipped] of every change since the last approved review started."""
+    s = {"change": 0, "review": 0, "text": "", "reviewer": "", "verdict": "", "need": False, "told": 0, "no": 0, "human": 0, "edits": []}
     fails, paused, exit_line, last_cn, second_no = 0, False, False, 0, False
     new = set()  # start positions of new reviews: the first "no" of one starts the count again at 1
     calls, agents, starts, judged = {}, {}, {}, {}  # tool call -> kind, agent -> kind, agent -> start position, start -> verdict
+
+    def reviewed(start):
+        """The review that started here approved. An edit made after it is open again, also when a message came in between."""
+        s["edits"] = [e for e in s["edits"] if e[0] > start]
+        s["change"] = max([s["change"], *(e[0] for e in s["edits"] if not e[2])])
 
     def said(t, pos):
         nonlocal fails, paused, exit_line, second_no
         if FALLBACK_LINE.search(t) and s["verdict"] == "FALLBACK" and not is_sensitive(path, s["text"]):
             s["verdict"], s["need"], fails, second_no = "APPROVED", False, 0, False
+            reviewed(s["review"])
         if EXIT_LINE.search(t) and not (s["need"] and SKIPPED.search(t) and not re.search("Not approved:", t, re.I)):
             s["told"], paused, exit_line = pos, bool(PAUSED.search(t)), True
+            if not paused:
+                s["edits"] = [[*e[:2], True] for e in s["edits"]]
 
     def answer(agent, t, pos):
         """Use the answer of one review. Reviews can overlap, so every "no" counts, and a "yes" from a review that started
@@ -163,6 +193,8 @@ def read(path, final=""):
             v = "THIRD ROUND"
         elif v == "APPROVED":
             s["need"], fails, second_no = False, 0, False
+            if kind == "second-reviewer" or not is_sensitive(path, s["text"]):
+                reviewed(start)
             paused = paused and kind != "second-reviewer" and is_sensitive(path, s["text"])
         if start == s["review"]:
             s["verdict"] = v
@@ -178,10 +210,16 @@ def read(path, final=""):
         if is_human(e):
             # A new message starts a new piece of work. An open review keeps its text, so a later fix still needs the same
             # kind of reviewer. After an accepted "Not approved:" the count starts clean, except after a pause.
-            if exit_line and not paused and s["told"] > max(s["change"], s["review"]):
+            explained = exit_line and not paused and s["told"] > max(s["change"], s["review"])
+            if explained:
                 s.update(need=False, verdict="")
                 fails, second_no = 0, False
-            s["change"], s["text"] = 0, s["text"] if s["verdict"] == CN or s["need"] or paused else ""
+            right = s["reviewer"] == "second-reviewer" or not is_sensitive(path, s["text"])
+            approved = s["verdict"] == "APPROVED" and right and s["review"] > s["change"]
+            if s["change"] and not (s["need"] or explained or approved):
+                s["told"] = 0  # still open: ask again after this message
+            else:  # the second reviewer is needed: the need itself stays, and asking more there caused false alarms
+                s["change"], s["text"] = 0, s["text"] if s["verdict"] == CN or s["need"] or paused else ""
             exit_line, s["human"] = False, pos
         for b in blocks(e):
             if b.get("type") == "tool_use":
@@ -203,6 +241,7 @@ def read(path, final=""):
                     if ship and right and s["verdict"] in ("APPROVED", "FALLBACK") and s["review"] > s["change"]:
                         continue  # committing or pushing exactly what was approved is not a new change
                     s.update(change=pos, text=(s["text"] + "\n" + plain)[-20000:])
+                    s["edits"].append([pos, label(name, args, plain), False])
             elif b.get("type") == "tool_result" and b.get("tool_use_id") in calls:
                 out = json.dumps(b.get("content"), ensure_ascii=False)
                 m = re.search(r"agentId: (\w+)", out)
@@ -234,7 +273,7 @@ FALLBACK_HELP = (" If the second reviewer cannot run (error, weekly limit used u
 
 def problem(path, final=""):
     """Return (position, what is missing, whether the user was already told, whether the second reviewer is needed, and for a request that may not
-    repeat: the last "no", the user's last message and whether something changed after it)."""
+    repeat: the last "no", the user's last message and whether something changed after it; then the user's last message and the changes nobody reviewed)."""
     s = read(path, final)
     change, review, verdict = s["change"], s["review"], s["verdict"]
     sensitive, at = is_sensitive(path, s["text"]), max(change, review)
@@ -273,32 +312,37 @@ def problem(path, final=""):
         why = ("Another model answered as second-reviewer. For database, login or security work in a strict project, end with \"Not approved: paused, waiting on the second reviewer\"; "
                "otherwise tell the user which model really checked it, or run reviewer.")
     once = (s["no"], s["human"], change > 0) if s["need"] and not sensitive else None
-    return (at, why, told, s["need"], once) if why else (0, "", told, s["need"], None)
+    return (at, why, told, s["need"], once, s["human"], named(s["edits"])) if why else (0, "", told, s["need"], None, 0, "")
 
 
 def main():
     if (BASE / "REVIEW_GATE_OFF").exists():
         return
     data = json.loads(sys.stdin.buffer.read().decode("utf-8"))
-    pos, why, told, need, once = problem(data["transcript_path"], data.get("last_assistant_message") or "")
+    pos, why, told, need, once, human, names = problem(data["transcript_path"], data.get("last_assistant_message") or "")
     if not why:
         return
     sid = re.sub(r"[^\w-]", "", str(data.get("session_id") or "unknown"))
     f = STATE / sid
     seen = f.read_text().split() if f.exists() else []
-    key = str(pos)
+    key = str(pos) if need or not names else f"{pos}/{human}"  # for an open edit, a new message starts the count again
     if once:
         key = f"{once[0]}/{zlib.crc32(why.encode())}/{once[1]}"  # the same request, for the same "no", after the same message
         if seen and seen[0] != key and seen[0].rsplit("/", 1)[0] == key.rsplit("/", 1)[0]:
-            seen = [key, "1" if once[2] else "2"]  # a new message from the user: once more, and only if something changed
+            seen = [key, "1" if once[2] else "3"]  # a new message from the user: once more, and only if something changed
     count = int(seen[1]) if len(seen) == 2 and seen[0] == key else 0
     # While the second reviewer is needed, a line to the user is enough only after this check has asked once.
-    if count >= 2 or (told and (count or not need)):
+    if count > 2 or (count == 2 and not (names or need)) or (told and (count or not need)):
         return
     STATE.mkdir(parents=True, exist_ok=True)
+    if count == 2:  # two asks were ignored: show it once, instead of going quiet
+        f.write_text(f"{key} 3")
+        return print(json.dumps({"systemMessage": f"[review gate]{names} " + (
+            "The second reviewer still has to check this." if need else "I will ask again after your next message.")}))
+    last = " This is the last time I ask before the next message. If it still gets no review, end with a line \"Not reviewed yet: <the files>\"." if count and names and not need else ""
     f.write_text(f"{key} {count + 1}")
     print(json.dumps({"decision": "block", "reason": (
-        f"[review gate] {why} The rule is in ~/.claude/rules/skill-router.md. " + (
+        f"[review gate] {why}{names}{last} The rule is in ~/.claude/rules/skill-router.md. " + (
             "\"Review skipped:\" does not count here. If the second reviewer and the fallback used their 3 rounds together, neither can run, the work is "
             "paused, or the user skipped the second reviewer, end with \"Not approved: <open problem>\", \"Not approved: paused, waiting on <what>\" or "
             "\"Not approved: the user skipped the second reviewer: '<their exact words>'\", and name the fixes nobody checked." if need else
