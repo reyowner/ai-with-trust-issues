@@ -23,6 +23,7 @@ IGNORED = re.compile(r"[\\/](memories|temp|tmp|var[\\/]folders)[\\/]", re.I)
 SENSITIVE = re.compile(r"supabase[\\/]migrations|[\\/][\w-]*(auth|login|security|rls)[^\\/]*", re.I)
 RUN = re.compile(r"\bhermes(?:\.exe)?\b.*\bchat\b(?=.*(?:-m|--model)[ =](\S+))(?=.*--reasoning[ =](\w+))(?!.*--help\b)", re.S)
 RESULT = re.compile(r"(?<![0-9&])>\s*(?:\"([^\"]+)\"|'([^']+)'|([^\s&|;]+))")
+BRIEF = re.compile(r"--query-file[ =](?:\"([^\"]+)\"|'([^']+)'|([^\s&|;]+))")
 REASONING = re.compile(r"--reasoning[ =]\w+")
 CD = re.compile(r"\bcd\s+(?:\"([^\"]+)\"|'([^']+)'|([^\s&|;]+))")
 VERDICT = re.compile(r"VERDICT:\W*(\w+(?: \w+)?)", re.I)
@@ -62,7 +63,7 @@ def is_sensitive(path):
 def fresh():
     # last: "edit" or the kind of the last review. fails: reviewer answers that asked for changes. quiet: the user was told, nothing new since.
     return {"last": "", "fails": 0, "need": False, "verdict": "", "sensitive": False, "quiet": False,
-            "waiting": [], "last_path": "", "step": 0, "last_no": 0, "second_no": False}
+            "waiting": [], "new": [], "last_path": "", "step": 0, "last_no": 0, "second_no": False}
 
 
 def first(match):
@@ -82,6 +83,26 @@ def result_file(command, workdir):
     return re.sub(r"^/([A-Za-z])/", r"\1:/", path) if os.name == "nt" else path
 
 
+def starts_new_review(brief):
+    """True when the first round a brief names at its start is round 1, and not as "the fixes from round 1".
+    Separate reviews were once counted together as two rounds, and the check then asked for the second reviewer for three days
+    (2026-12-31). Without a clear label the old count goes on, which is the strict side."""
+    m = re.search(r"(\b(?:from|since|after|in)\s+)?\bround\W*(\d+)", brief[:300], re.I)
+    return bool(m) and m.group(2) == "1" and not m.group(1)
+
+
+def brief_text(command, workdir):
+    """The start of the brief file of a review, or "" when it cannot be read."""
+    path = first(BRIEF.search(command))
+    if path and not re.match(r"[\\/]|[A-Za-z]:", path):
+        path = f"{first(CD.search(command)) or workdir or ''}/{path}"
+    try:
+        with open(re.sub(r"^/([A-Za-z])/", r"\1:/", path), encoding="utf-8", errors="replace") as f:
+            return f.read(300)
+    except OSError:
+        return ""
+
+
 def verdict_of(text):
     """The last "VERDICT:" in an answer. Anything but a clear approval, such as "VERDICT: Fixes", means changes are needed."""
     found = VERDICT.findall(text)
@@ -95,7 +116,8 @@ def judge(s, kind, text, start):
         model = MODEL.search(text)
         v = "NO MODEL" if not model else v if (config().get("hermes_models") or {}).get("second", {}).get("id", "") in model.group(1).lower() else "OTHER MODEL"
     if v == "CHANGES NEEDED":
-        s["fails"] += kind == "reviewer" and start > s["last_no"]  # two separate reviews side by side are not two rounds
+        if kind == "reviewer" and start > s["last_no"]:  # two separate reviews side by side are not two rounds
+            s["fails"] = 1 if start in s["new"] else s["fails"] + 1
         s["second_no"] = s["second_no"] or kind != "reviewer"
         s["step"] += 1
         s.update(need=s["need"] or s["fails"] >= 2 or s["second_no"], last_no=s["step"])
@@ -154,6 +176,8 @@ def note(tool_name="", args=None, session_id="", status="", result=None, **_):
         path = result_file(command, args.get("workdir"))
         s["waiting"] = [w for w in s["waiting"] if w[1] != path] + ([(kind, path, s["step"] + 1)] if path else [])
         s["step"] += 1
+        if starts_new_review(brief_text(command, args.get("workdir"))):
+            s["new"].append(s["step"])  # its first "no" starts the count again at 1
         s.update(last=kind, last_path=path, verdict="", quiet=False)
         if not path:  # nothing to read later; a run in the foreground shows its answer right here
             if VERDICT.search(str(result or "")):

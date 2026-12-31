@@ -45,8 +45,8 @@ These are my rules, written for how I work. Read [the main one](claude/CLAUDE.md
 
 ## How it works
 
-1. **One AI does the work.** It is told to show proof, not only say "done".
-2. **A reviewer looks at it.** It gets my own words, the source files and the raw evidence, never the worker's opinion. It has up to 2 rounds and stops once it approves. Small things that are easy to undo skip this step.
+1. **One AI does the work.** For anything that gets a review, it first writes down what "done" looks like. It is told to show proof, not only say "done".
+2. **A reviewer looks at it.** It gets that "done when" list, my own words, the source files and the raw evidence, never the worker's opinion. It has up to 2 rounds and stops once it approves. Small things that are easy to undo skip this step.
 3. **Round 2 still says no?** A second reviewer always steps in, a different model if your plan has one. It checks the open problems and every fix made since, even when the AI says it's all fixed. Up to 3 rounds.
 4. **Still not approved?** It stops and comes to me.
 
@@ -81,7 +81,7 @@ Full rules: [Claude](claude/rules/skill-router.md), [Codex](codex/AGENTS-additio
 
 | Check | What it does |
 |---|---|
-| Review check (Claude, Codex and Hermes) | Sends the AI back if a review is missing or said no, and to the second reviewer when round 2 did not approve |
+| Review check (Claude, Codex and Hermes) | Sends the AI back if a review is missing or said no, and to the second reviewer when round 2 did not approve. In Claude and Hermes, a new review labelled "round 1" gets its own count; in Codex, two separate reviews can still be counted together |
 | Rule reminder (Claude) | Gives every open chat the newest reviewer rule |
 | Learning check (Claude) | Every 10 replies, saves lessons worth keeping |
 | Weekly curator (Claude) | Tidies the memory notes and writes a short report |

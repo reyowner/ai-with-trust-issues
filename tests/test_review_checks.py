@@ -154,6 +154,17 @@ stops("the steps after a failed Fable run are all asked",[(r2()+[edit()],"x"),([
 stops("a change while a review runs is asked about, also when the user writes before the answer",[([U,edit(),*rev(),edit()],"Done."),([U],"Hi."),([verdict(OK)],"Done.")],["reviewer now","",""])
 stops("saying that the review still runs is enough",[([U,edit(),*rev(),edit()],"Not approved: paused, waiting on the review"),([],"Hi.")],["",""])
 stops("no review at all is still asked",[([U,edit()],"Done.")],["reviewer now"])
+# A new review labelled "round 1" has its own count (2026-12-31: a trial and a real review were counted as two rounds, for three days).
+N1=lambda a,v,p="Round 1 of a new review. Read-only.":[*rev("reviewer",a,prompt=p),verdict(v,a)]
+stops("one no each from two separate reviews is not two rounds",[([U,edit()]+N1("a1",CN,"Made-up review. Round 2 of 2.")+N1("a2",CN,"Read-only review, round 1 of at most 2.")+[edit(),*again("a2"),verdict(OK,"a2")],"Done.")],[""])
+stops("the new review still needs the second reviewer after its own second no",[([U,edit()]+N1("a1",CN)+N1("a2",CN)+[edit(),*again("a2"),verdict(CN,"a2"),edit()],"Done.")],[F])
+stops("a new round 1 does not close an open review",[(r2()+[edit()]+N1("a9",OK),"Done.")],[F])
+stops("a fresh reviewer for round 2 still counts",[([U,edit()]+N1("a1",CN)+[edit()]+N1("a2",CN,"Round 2. Round 1 found a problem.")+[edit()],"Done.")],[F])
+stops("a fresh reviewer without a label still counts",[([U,edit()]+N1("a1",CN)+[edit()]+N1("a2",CN,"Check the fixes.")+[edit()],"Done.")],[F])
+stops("a second no on the old review counts, also when a new review started in between",[([U,edit()]+N1("a1",CN)+[*rev("reviewer","a2",prompt="Round 1 of a new review."),edit(),*again("a1"),verdict(CN,"a1"),edit()],"Done.")],[F])
+stops("the fixes from round 1 are not a new review",[([U,edit()]+N1("a1",CN)+[edit()]+N1("a2",CN,"Check the fixes from round 1.")+[edit()],"Done.")],[F])
+stops("a new review may mention another round later",[([U,edit()]+N1("a1",CN,"Round 2 of 2.")+N1("a2",CN,"Round 1 of a new review. The plan passed in round 2.")+[edit(),*again("a2"),verdict(OK,"a2")],"Done.")],[""])
+stops("an old review that answers late does not count for the new one",[([U,edit(),*rev("reviewer","a1",prompt="Round 1.")]+N1("a2",CN)+[verdict(CN,"a1"),edit(),*again("a2"),verdict(OK,"a2")],"Done.")],[""])
 RD=pathlib.Path(tempfile.mkdtemp());(RD/"r.md").write_text("")  # an empty result file: the review is still running
 R=f"cd {RD.as_posix()} && hermes chat --oneshot -Q --query-file b.md -m claude-opus-5-6 --provider anthropic --reasoning xhigh > r.md 2>&1"
 def h(name,steps,want,final="done",attempt=0,paths=("src/a.ts",)):
@@ -232,5 +243,16 @@ hs("early output, then the real no arrives: it counts",[([W1,ON(answer=CN),W1,la
 hs("a dead run does not hide the next answer",[([W1,lambda:stale(name="d1.md"),ON(answer=OK,name="d2.md"),("edit","C:/a/temp/x")],["Done."])],[""])
 hs("a run without a file does not hide the next answer",[([W1,lambda:gone(name="d1.md"),ON(answer=OK,name="d2.md"),("edit","C:/a/temp/x")],["Done."])],[""])
 hs("a dead Fable run does not hide the real Fable answer",[(no2+[W1,lambda:stale(model=FM,name="d3.md"),ON(model=FM,answer=OK,name="d4.md"),("edit","C:/a/temp/x")],["Done."])],[""])
+def lab(text,**k):
+    """A review whose brief file starts with this text."""
+    t,a=go(**k);b=RES/("brief-"+k["name"]);b.write_text(text);a["command"]=a["command"].replace("--query-file b.md",f"--query-file {b.as_posix()}");return t,a
+HB="Round 1 of a new review. You are the reviewer. Read-only: change nothing, and do not start another review. First line: REVIEWER: <the exact model ID you run on>. Last line: VERDICT: APPROVED or VERDICT: CHANGES NEEDED."
+L1="Read-only review, round 1 of at most 2.";L2="Round 2. Round 1 found a problem."
+hs("one no each from two separate reviews is not two rounds",[([W1,lambda:lab("Trial, round 2",answer=CN,name="s1.md"),lambda:lab(L1,answer=CN,name="s2.md"),W1,lambda:lab(L2,answer=OK,name="s3.md")],["Done."])],[""])
+hs("the new review still needs the second reviewer after its own second no",[([W1,lambda:lab(L1,answer=CN,name="s1.md"),lambda:lab(L1,answer=CN,name="s2.md"),W1,lambda:lab(L2,answer=CN,name="s3.md"),W1],["Done."])],["Run the second reviewer now"])
+hs("a new run that never starts does not clear the count",[([W1,lambda:lab(L1,answer=CN,name="s1.md"),W1,lambda:(lab(L1,name="s2.md"),(RES/"s2.md").unlink())[0],lambda:lab(L2,answer=CN,name="s3.md"),W1],["Done."])],["Run the second reviewer now"])
+hs("a second no on the old review counts, also when a new review started in between",[([W1,lambda:lab(L1,answer=CN,name="s1.md"),lambda:lab(L1,name="s2.md"),W1,lambda:lab(L2,answer=CN,name="s3.md"),W1],["Done."])],["Run the second reviewer now"])
+hs("the fixed opening of a Hermes brief keeps the label readable",[([W1,lambda:lab("Trial, round 2",answer=CN,name="s1.md"),lambda:lab(HB,answer=CN,name="s2.md"),W1,lambda:lab(L2,answer=OK,name="s3.md")],["Done."])],[""])
+hs("a new round 1 does not close an open review",[(no2+[W1,lambda:lab(L1,answer=OK,name="s4.md")],["Done."])],["Run the second reviewer now"])
 hs("round 2 yes",[([W1,ON(answer=CN),W1,ON(answer=OK,name="r2.md")],["Done."])],[""])
 print("FAILED" if bad else "ALL PASSED",len(cases)+extra+14)
