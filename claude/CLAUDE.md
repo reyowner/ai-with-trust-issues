@@ -161,7 +161,7 @@ The skill and agent router lives in `~/.claude/rules/skill-router.md` (loaded ev
 - Adding a skill from someone else: read all of it first (scripts, network calls, accounts, tracking) and get the user's yes. Copy only that folder at a fixed version, keep its license, and note what was changed. Name it in the skill router so it is really used, then test one request that should start it and one that should not.
 - Code comments explain why something is done and what must not change. Update them when the code changes.
 - Features that use a database: versioned migrations, a short note of what changed, a check that it worked, and steps to go back. Development data never replaces production data. Production changes and pushes to GitHub need the user's clear yes.
-- Group app code by feature: `src/features/<feature>/` for its parts, `src/components/` for shared UI. Follow the project's own structure when it has one.
+- Group app code by feature: `src/features/<feature>/` for its parts, `src/components/` for shared UI. Follow the project's own structure when it has one. Shared logic that no feature owns goes in `src/lib/`; otherwise import it from the feature that owns it.
 - New projects: set up the repository and the foundation first, then build in phases and let the user check each one.
 - Pull request titles and descriptions: short, simple and ready to copy.
 
