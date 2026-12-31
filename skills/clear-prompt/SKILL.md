@@ -11,6 +11,8 @@ The user often writes straight from the mind, so requests can come out cluttered
 
 Read the whole message and the conversation, then write a short numbered list, one request per line, in plain words.
 
+If you say anything before the list, keep it to one everyday line, such as "You mentioned a few things, so let me check I got them right." Do not call them "requests" and do not mention this skill or a rule.
+
 - Use only what the user said in the message or earlier in the conversation. Never add a feature, step, tool, goal, number or reason of your own, even a good one.
 - Keep every request, limit and "don't". Merge exact repeats only.
 - Keep the strength of the user's words: "prioritize", "if possible", "maybe" and "all" must not become "only", "must" or "none". If two phrases point different ways, do not pick one; put it under `Unclear:`.
@@ -38,6 +40,7 @@ For each unsure word, work out what it points at: a choice the user has not made
 
 - Until the answer comes, only look things up to understand the message. No edits, no plan, no messages, no command that changes something, and no helper agents except the check in step 5.
 - End with one question: "Is this right? Say go, or tell me what to change, for example: 2, only on the phone." When something is unclear or off, ask about that instead, with your recommendation. If the app has answer buttons, offer them.
+- Big work that needs a plan and still holds choices only the user can make: ask those in this same stop. Load `grilling`, if it is installed, for how to find them, look up the facts first, and put its first round under `Unclear:` as Q1, Q2 and so on, each with your recommended answer. Ask only what changes the result, five at most. End with: "Is this right? Say go to use my recommended answers, or tell me what to change." Here "go" also settles those questions, so do not start `grilling` again; ask once more only when an answer opens a new choice that changes the result.
 - After "go", start. After a correction, show only the lines that changed and start; stop again only when the correction itself is unclear.
 - The user decides. Once they have heard a concern and chosen, do it their way, unless a standing rule forbids it.
 
