@@ -228,7 +228,7 @@ def install_codex(a, read, strict_effort):
     else:  # the full path, because many Macs and Linux computers have no command called "python"
         command = f"{shlex.quote(str(a.python))} -X utf8 {shlex.quote(script)}"
     hook = {"type": "command", "command": command, "timeout": 20}
-    add_hooks(current, {event: [{"hooks": [hook]}] for event in ("PostToolUse", "SubagentStart", "SubagentStop", "Stop")})
+    add_hooks(current, {event: [{"hooks": [hook]}] for event in ("PostToolUse", "UserPromptSubmit", "SubagentStart", "SubagentStop", "Stop")})
     put(codex / "hooks.json", json.dumps(current, indent=2, ensure_ascii=False) + "\n", a.yes)
     put_skills(a.home / ".agents" / "skills", read, a.yes)
 

@@ -13,6 +13,10 @@ G.strict_projects=lambda:['strict-app']
 class _Cfg:
     def read_text(self,encoding=None): return json.dumps({"strict_projects":["strict-app"],"hermes_models":{"reviewer":{"id":"claude-opus-5-6","effort":"high"},"second":{"id":"claude-fable-5-2","effort":"high"},"backup":{"id":"claude-opus-5-6","effort":"xhigh"}}})
 H.CONFIG=_Cfg()
+H.STATE=pathlib.Path(tempfile.mkdtemp())
+def fresh_start():
+    H._state.clear()
+    for f in H.STATE.glob('*'): f.unlink()
 n=0
 def use(name,**i):
     global n;n+=1;return {"type":"assistant","message":{"content":[{"type":"tool_use","id":f"t{n}","name":name,"input":i}]}}
@@ -75,15 +79,15 @@ CN,OK="CHANGES NEEDED","APPROVED"
 def stops(name,parts,want):
     """parts: list of (rows added to the chat, final answer). want: per stop, "" when it may finish, or words the message must contain."""
     global bad,extra
-    G.STATE=pathlib.Path(tempfile.mkdtemp());rows=[];got=[];t=G.STATE/'chat.jsonl'
+    G.STATE=pathlib.Path(tempfile.mkdtemp());rows=[];got=[];notes.clear();t=G.STATE/'chat.jsonl'
     for add,final in parts:
         rows+=add;t.write_text("\n".join(map(json.dumps,rows)))
         o=io.StringIO();old=sys.stdin;sys.stdin=io.TextIOWrapper(io.BytesIO(json.dumps({"transcript_path":str(t),"session_id":"s","last_assistant_message":final}).encode()))
         with contextlib.redirect_stdout(o): G.main()
-        sys.stdin=old;rows.append(say(final));got.append(json.loads(o.getvalue()).get("reason","?"+o.getvalue()) if o.getvalue() else "")
+        sys.stdin=old;rows.append(say(final));d=json.loads(o.getvalue() or "{}");notes.append(d.pop("systemMessage",""));got.append(d.get("reason","?"+str(d)) if d else "")  # a note to the user is not an ask
     ok=len(got)==len(want) and all((w in g) if w else not g for w,g in zip(want,got));bad+=not ok;extra+=1
     print("ok  " if ok else "FAIL","claude:",name,"" if ok else [g[14:110] for g in got])
-extra=0
+extra=0;notes=[]
 r1=lambda p="C:/app/src/a.ts":[U,edit(p),*rev(),verdict(CN)]
 r2=lambda p="C:/app/src/a.ts":[*r1(p),edit(p),*again(),verdict(CN)]
 F="run second-reviewer now";NA="Not approved: round 2 said no, last fix not checked";LINE="Done.\nSecond reviewer could not run: weekly limit used up. Opus 5.6 xhigh checked this instead."
@@ -151,9 +155,35 @@ stops("Review skipped still does not count while the second reviewer is needed",
 stops("strict project migration: every change is asked about",[([U,edit(MIG),*rev("second-reviewer","f"),verdict(CN,"f","claude-fable-5-2"),edit(MIG)],"x"),([],"x"),([edit(MIG)],"x"),([edit(MIG)],"x"),([U,*push],"x")],["only second-reviewer"]*5)
 stops("a new no after two asks is a new request",[(r2(),"x"),([edit()],"x"),([*rev("second-reviewer","f"),verdict(CN,"f","claude-fable-5-2")],"x")],[F,F,F])
 stops("the steps after a failed Fable run are all asked",[(r2()+[edit()],"x"),([],"x"),([*rev("second-reviewer","f"),killed("f")],"x")],[F,F,"The second review failed"])
-stops("a change while a review runs is asked about, also when the user writes before the answer",[([U,edit(),*rev(),edit()],"Done."),([U],"Hi."),([verdict(OK)],"Done.")],["reviewer now","",""])
+stops("a change while a review runs is asked about, also when the user writes before the answer",[([U,edit(),*rev(),edit()],"Done."),([U],"Hi."),([verdict(OK)],"Done.")],["reviewer now","reviewer now","reviewer now"])  # until 2026-12-31 the new message made the check forget the edit
 stops("saying that the review still runs is enough",[([U,edit(),*rev(),edit()],"Not approved: paused, waiting on the review"),([],"Hi.")],["",""])
 stops("no review at all is still asked",[([U,edit()],"Done.")],["reviewer now"])
+# --- 2026-12-31: an unreviewed edit stays open until the right review of it ran or the user was told why not
+RN="reviewer now";done=[U,edit(),*rev(),verdict(OK)];stop={"type":"user","message":{"content":[{"type":"text","text":"[Request interrupted by user]"}]}}
+def noted(name,want):
+    """want: per stop of the last stops(), words the note to the user must contain, or "" for no note."""
+    global bad,extra
+    ok=len(notes)==len(want) and all((w in g) if w else not g for w,g in zip(want,notes));bad+=not ok;extra+=1
+    print("ok  " if ok else "FAIL","claude:",name,"" if ok else notes)
+stops("two ignored asks, then a new message: asked again",[(done+[edit("C:/app/src/b.test.ts")],"x"),([],"x"),([],"x"),([U],"x"),([],"x"),([],"x")],[RN,"b.test.ts","","b.test.ts",RN,""])
+noted("the user sees what is not reviewed, once per message",["","","b.test.ts","","","b.test.ts"])
+stops("quiet turns after giving up show it only once",[([U,edit()],"x"),([],"x"),([],"x"),([],"x")],[RN,RN,"",""]);noted("and no second note",["","","src/a.ts",""])
+stops("the last ask says that it is the last",[([U,edit()],"x"),([],"x")],[RN,"Not reviewed yet:"])
+stops("two ignored asks, then a new edit without a message: asked",[([U,edit()],"x"),([],"x"),([],"x"),([edit()],"x")],[RN,RN,"",RN])
+stops("paused, then a new message: asked again, the paused line is enough again",[([U,edit()],"Not approved: paused, waiting on you"),([U],"x"),([],"Not approved: paused, waiting on you"),([U],"x")],["",RN,"",RN])
+stops("stopped in the middle, then a new message",[([U,edit(),stop,U],"x")],[RN])
+stops("the review failed after a new message",[([U,edit(),*rev("reviewer","k")],"Waiting."),([U],"Hi."),([killed("k")],"x")],["","","The review run failed"])
+stops("wrong reviewer for a strict project, then a new message",[([U,edit(MIG),*rev(),verdict(OK)],"x"),([],"x"),([],"x"),([U],"x")],["it needs second-reviewer","it needs second-reviewer","","it needs second-reviewer"])
+stops("a skip closes it for good",[([U,edit()],"Review skipped: small"),([U],"Hi.")],["",""])
+stops("an approval closes it for good",[(done,"Done."),([U],"Hi."),([U],"Hi.")],["","",""])
+stops("an approval of the first edit does not close an edit made meanwhile",[([U,edit("C:/app/old.ts"),*rev(),edit("C:/app/late.ts"),verdict(OK)],"x")],["late.ts"]);
+stops("the next ask names skipped edits",[(done+[edit("C:/app/skipped.ts")],"Review skipped: small"),([U,edit("C:/app/new.ts")],"x")],["","new.ts. Skipped earlier, tell the reviewer about these too: C:/app/skipped.ts"])
+stops("approved files are not named again",[([U,edit("C:/app/old.ts"),*rev(),verdict(OK),edit("C:/app/new.ts")],"x")],["Not reviewed yet: C:/app/new.ts."])
+stops("a shell edit is named by its command",[([U,sh("cd \"C:/my app\" && sed -i s/a/b/ f.ts")],"x")],["Not reviewed yet: `sed -i s/a/b/ f.ts`."])
+stops("the second reviewer is needed: the note says so",[(r2()+[edit()],"x"),([],"x"),([],"x"),([U],"Hi.")],[F,F,"",""]);noted("and it does not promise to ask again",["","","second reviewer still has to check","",])
+stops("an edit made while the second reviewer runs, then a new message, stays open after the approval",[(r2()+[*rev("second-reviewer","f"),edit("C:/app/late.ts"),U],"Hi."),([verdict(OK,"f")],"Done."),([],"x"),([U],"x")],["","late.ts","late.ts","late.ts"])
+stops("the same with the backup and its line",[(r2()+[*rev("reviewer","b",effort="xhigh"),edit("C:/app/late.ts"),U],"Hi."),([verdict(OK,"b")],LINE),([],"x")],["","late.ts","late.ts"])
+stops("a review without any edit is asked about twice, not again after each message",[([U,*rev(),verdict(CN)],"x"),([],"x"),([],"x"),([U],"x"),([U],"x")],["CHANGES NEEDED","CHANGES NEEDED","","",""]);noted("and no note about a change that never happened",["","","","",""])
 # A new review labelled "round 1" has its own count (2026-12-31: a trial and a real review were counted as two rounds, for three days).
 N1=lambda a,v,p="Round 1 of a new review. Read-only.":[*rev("reviewer",a,prompt=p),verdict(v,a)]
 stops("one no each from two separate reviews is not two rounds",[([U,edit()]+N1("a1",CN,"Made-up review. Round 2 of 2.")+N1("a2",CN,"Read-only review, round 1 of at most 2.")+[edit(),*again("a2"),verdict(OK,"a2")],"Done.")],[""])
@@ -168,7 +198,7 @@ stops("an old review that answers late does not count for the new one",[([U,edit
 RD=pathlib.Path(tempfile.mkdtemp());(RD/"r.md").write_text("")  # an empty result file: the review is still running
 R=f"cd {RD.as_posix()} && hermes chat --oneshot -Q --query-file b.md -m claude-opus-5-6 --provider anthropic --reasoning xhigh > r.md 2>&1"
 def h(name,steps,want,final="done",attempt=0,paths=("src/a.ts",)):
-    global bad;H._state.clear()
+    global bad;fresh_start()
     for t,a in steps:H.note(tool_name=t,args=a,session_id="s",status="success")
     got=int(bool(H.gate(session_id="s",attempt=attempt,final_response=final,changed_paths=list(paths))));bad+=got!=want
     print("ok  " if got==want else "FAIL","hermes:",name)
@@ -195,7 +225,7 @@ def go(model="claude-opus-5-6",effort="high",answer=None,name="r1.md",says=None,
     return "run",{"command":f"cd {RES.as_posix()} && hermes chat --oneshot -Q --query-file b.md -m {model} --provider anthropic --reasoning {effort} > {form.format(name if form!='{0}' else p.as_posix())} 2>&1"}
 def hs(name,turns,want):
     """turns: (steps, final answers per ask). want: "" or words, one per final answer."""
-    global bad,extra;H._state.clear();got=[];paths=("C:/app/src/a.ts",)
+    global bad,extra;fresh_start();got=[];paths=("C:/app/src/a.ts",)
     for steps,finals in turns:
         ps=set()
         for st in steps:
@@ -255,4 +285,36 @@ hs("a second no on the old review counts, also when a new review started in betw
 hs("the fixed opening of a Hermes brief keeps the label readable",[([W1,lambda:lab("Trial, round 2",answer=CN,name="s1.md"),lambda:lab(HB,answer=CN,name="s2.md"),W1,lambda:lab(L2,answer=OK,name="s3.md")],["Done."])],[""])
 hs("a new round 1 does not close an open review",[(no2+[W1,lambda:lab(L1,answer=OK,name="s4.md")],["Done."])],["Run the second reviewer now"])
 hs("round 2 yes",[([W1,ON(answer=CN),W1,ON(answer=OK,name="r2.md")],["Done."])],[""])
+# 2026-12-31: an unreviewed edit stays open until the right review of it ran or the user was told why not
+P="C:/app/src/a.test.ts"
+def edits(*ps):
+    for p in ps: H.note(tool_name="patch",args={"path":p},session_id="s",status="success")
+def ask(k,final="x",ps=(P,)): return (H.gate(session_id="s",attempt=k,final_response=final,changed_paths=list(ps)) or {}).get("message","")
+def start(): return (H.remind(session_id="s") or {}).get("context","")
+def end(text): return H.show(response_text=text,session_id="s") or ""
+def t(name,ok):
+    global bad,extra;bad+=not ok;extra+=1;print("ok  " if ok else "FAIL","hermes:",name)
+def run(k): H.note(tool_name="terminal",args=k[1],session_id="s",status="success")
+fresh_start();edits(P);a=ask(0);b=ask(1);c=ask(2)
+t("the ask names the file, then it gives up",P in a and P in b and not c)
+t("giving up adds the file to the answer",end("Done.")==f"Done.\n\nNot reviewed yet: {P}.")
+H._state.clear()  # Hermes restarts
+t("a new message without edits brings a reminder, also after a restart",P in start())
+t("the reminder is ignored: the line is there again",P in end("Hi."))
+t("paused is enough for that turn",bool(start()) and not end("Not approved: paused, waiting on you"))
+t("and the next message asks again",P in start())
+t("a skip in a turn without edits closes it",not end("Review skipped: small") and not start() and not end("Hi."))
+edits("C:/app/src/new.ts");t("the next ask names skipped edits","new.ts. Skipped earlier" in ask(0) and P in ask(0))
+fresh_start();edits(P);run(go(name="z1.md"));t("a running review is no reason to remind",not start() and not end("Waiting."))
+run(go(answer=OK,name="z1.md"));t("an approval closes it",not start() and not end("Done."))
+edits(P);t("an edit after the approval opens it",P in start())
+fresh_start();edits(P);run(gone(name="z2.md"));t("a review that never ran does not close it","cannot find the result" in start() and P in end("x"))
+fresh_start();edits(L);run(go(answer=OK,name="z3.md"));t("the wrong reviewer does not close strict work",L in start())
+run(go(model=FM,effort="xhigh",answer=OK,name="z4.md"));t("the second reviewer does",not start())
+fresh_start();edits(P);run(go(name="z5.md"));edits("C:/app/late.ts");go(answer=OK,name="z5.md")
+m=start();t("an edit made during the review stays open","late.ts" in m and P not in m)
+fresh_start();edits(P);run(go(answer=CN,name="y1.md"));edits(P);run(go(answer=CN,name="y2.md"));edits(P)
+t("second reviewer needed: no extra reminder, no line before it asked",not start() and not end("Hi."))
+ask(0);ask(1);t("second reviewer needed: the line after two asks","second reviewer still has to check" in end("x"))
+fresh_start()
 print("FAILED" if bad else "ALL PASSED",len(cases)+extra+14)
