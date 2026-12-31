@@ -101,6 +101,14 @@ def is_sensitive(path, text):
     return bool(in_strict or (any(p in str(path).lower() for p in strict) and SENSITIVE_STEP.search(text)))
 
 
+def starts_new_review(brief):
+    """True when the first round a brief names at its start is round 1, and not as "the fixes from round 1".
+    Separate reviews were once counted together as two rounds, and the check then asked for the second reviewer for three days
+    (2026-12-31). Without a clear label the old count goes on, which is the strict side."""
+    m = re.search(r"(\b(?:from|since|after|in)\s+)?\bround\W*(\d+)", brief[:300], re.I)
+    return bool(m) and m.group(2) == "1" and not m.group(1)
+
+
 def is_human(e):
     """Only a message the user typed starts new work; background-task notices are also plain "user" rows."""
     if e["type"] != "user" or e.get("isMeta") or e.get("isCompactSummary") or any(b.get("type") == "tool_result" for b in blocks(e)):
@@ -119,6 +127,7 @@ def read(path, final=""):
     no, human: positions of the last "no" and of the user's last message."""
     s = {"change": 0, "review": 0, "text": "", "reviewer": "", "verdict": "", "need": False, "told": 0, "no": 0, "human": 0}
     fails, paused, exit_line, last_cn, second_no = 0, False, False, 0, False
+    new = set()  # start positions of new reviews: the first "no" of one starts the count again at 1
     calls, agents, starts, judged = {}, {}, {}, {}  # tool call -> kind, agent -> kind, agent -> start position, start -> verdict
 
     def said(t, pos):
@@ -141,7 +150,8 @@ def read(path, final=""):
             model = MODEL.search(t)
             v = "NO MODEL" if not model else v if SECOND_ID in model.group(1).lower() else "OTHER MODEL"
         if v == CN:
-            fails += kind == "reviewer" and start > last_cn  # two separate reviews side by side are not two rounds
+            if kind == "reviewer" and start > last_cn:  # two separate reviews side by side are not two rounds
+                fails = 1 if start in new else fails + 1
             second_no = second_no or kind != "reviewer"
             s["need"], s["verdict"], last_cn = s["need"] or fails >= 2 or second_no, CN, pos
             return
@@ -181,6 +191,8 @@ def read(path, final=""):
                     kind = "fallback"
                 if kind in REVIEWERS or kind == "fallback":
                     calls[b.get("id")] = kind, pos
+                    if name == "Agent" and starts_new_review(str(args.get("prompt") or "")):
+                        new.add(pos)
                     if name == "SendMessage":
                         starts[args.get("to")] = pos
                     s.update(review=pos, reviewer=kind, verdict="")
