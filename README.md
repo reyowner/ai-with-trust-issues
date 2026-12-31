@@ -139,7 +139,7 @@ It would be strange to ask for blind trust here, so:
 - **It can be late.** It runs at the end of a turn, so a commit may already have happened. It can also miss unusual file edits.
 - **It can be skipped.** The AI is told to say so with a line that starts with "Review skipped:", or "Not approved:" once two rounds said no. The check also stops asking after two tries. While the second reviewer is needed, it asks once more after each new message from me that led to a change. Strict work is asked about on every change.
 - **The reviewer can share a blind spot.** It is the same model as the worker, in a separate run, so it can miss the same things. If your plan has no second model, that is true for the second reviewer too.
-- **Not tested yet:** the review check in a real Codex chat (it passed tests with made-up input), and a real new device. On Mac and Linux, setup and its tests run automatically on GitHub's machines, but nobody has used it there with the real apps yet.
+- **Not tested yet:** the review check in a real Codex chat (it passed tests with made-up input), the "when you do this, also use that" rules in Codex or with the original versions of the linked skills, and a real new device. On Mac and Linux, setup and its tests run automatically on GitHub's machines, but nobody has used it there with the real apps yet.
 
 ## What is inside
 
