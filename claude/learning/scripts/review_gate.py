@@ -281,7 +281,7 @@ def problem(path, final=""):
     if s["need"] and (change > review or verdict or s["reviewer"] == "reviewer"):
         if sensitive:
             why = ("This is database, login or security work in a strict project with an open review: only second-reviewer (effort {{SECOND_STRICT_EFFORT}}) can close it. "
-                   "If the second reviewer cannot run, there is no fallback: end with \"Not approved: paused, waiting on the second reviewer\".")
+                   "If the second reviewer cannot run, there is no fallback: end with \"Not approved: paused. Nothing is running. Next: you, <what the user must do so the second reviewer can run>\".")
         elif verdict == "FALLBACK" and change < review:
             why = "The fallback reviewer approved. Tell the user in your final answer, in its own line: \"Second reviewer could not run: <reason>. {{BACKUP}} {{BACKUP_EFFORT}} checked this instead.\""
         elif verdict == "FAILED" and change < review and s["reviewer"] == "second-reviewer":
@@ -303,13 +303,13 @@ def problem(path, final=""):
     elif change and sensitive and s["reviewer"] != "second-reviewer":
         why = "This is database, login or security work in a strict project: it needs second-reviewer (effort {{SECOND_STRICT_EFFORT}}), not reviewer."
     elif verdict == "FAILED" and change:
-        why = ("The review run failed. " + ("Start second-reviewer again, or end with \"Not approved: paused, waiting on the second reviewer\"." if sensitive else "Start it again."))
+        why = ("The review run failed. " + ("Start second-reviewer again, or end with \"Not approved: paused. Nothing is running. Next: you, <what the user must do so the second reviewer can run>\"." if sensitive else "Start it again."))
     elif verdict == CN:
         why = "The last review said CHANGES NEEDED. Fix the real problems and review again, within the round limits."
     elif verdict in ("NONE", "NO MODEL"):
         why = "The last reviewer gave no \"VERDICT:\" line, or second-reviewer did not name its model in a \"REVIEWER:\" line. Ask it with SendMessage."
     elif verdict == "OTHER MODEL":
-        why = ("Another model answered as second-reviewer. For database, login or security work in a strict project, end with \"Not approved: paused, waiting on the second reviewer\"; "
+        why = ("Another model answered as second-reviewer. For database, login or security work in a strict project, end with \"Not approved: paused. Nothing is running. Next: you, <what the user must do so the second reviewer can run>\"; "
                "otherwise tell the user which model really checked it, or run reviewer.")
     once = (s["no"], s["human"], change > 0) if s["need"] and not sensitive else None
     return (at, why, told, s["need"], once, s["human"], named(s["edits"])) if why else (0, "", told, s["need"], None, 0, "")
@@ -344,10 +344,10 @@ def main():
     print(json.dumps({"decision": "block", "reason": (
         f"[review gate] {why}{names}{last} The rule is in ~/.claude/rules/skill-router.md. " + (
             "\"Review skipped:\" does not count here. If the second reviewer and the fallback used their 3 rounds together, neither can run, the work is "
-            "paused, or the user skipped the second reviewer, end with \"Not approved: <open problem>\", \"Not approved: paused, waiting on <what>\" or "
+            "paused, or the user skipped the second reviewer, end with \"Not approved: <open problem>\", \"Not approved: paused. <what is running, or Nothing is running>. Next: <you or me>, <what>\" or "
             "\"Not approved: the user skipped the second reviewer: '<their exact words>'\", and name the fixes nobody checked." if need else
             "If this change truly needs no review (small, or the work is still unfinished), end with a line \"Review skipped: <reason>\". "
-            "If the work waits on something, end with \"Not approved: paused, waiting on <what>\".")
+            "If the work waits on something, end with \"Not approved: paused. <what is running, or Nothing is running>. Next: <you or me>, <what>\".")
         + " The user reads that line, so be honest and plain.")}))
 
 

@@ -92,10 +92,10 @@ def missing(s):
         return ""  # nothing changed, or the review is running
     if s["strict"] and v in ("NONE", "NO MODEL", "OTHER MODEL"):
         return ("strict-reviewer gave no \"VERDICT:\" line, did not name its model in a \"REVIEWER:\" line, or was another model. Ask it for both lines once. If the right "
-                "model cannot run, end with \"Not approved: paused, waiting on the second reviewer\".")
+                "model cannot run, end with \"Not approved: paused. Nothing is running. Next: you, <what the user must do so the second reviewer can run>\".")
     if s["strict"] and (s["pending"] or v != "APPROVED"):
         return ("Spawn the custom agent strict-reviewer (this is database, login or security work in a strict project) now on the finished change. "
-                "There is no backup for it: if it cannot run, end with \"Not approved: paused, waiting on the second reviewer\".")
+                "There is no backup for it: if it cannot run, end with \"Not approved: paused. Nothing is running. Next: you, <what the user must do so the second reviewer can run>\".")
     if s["need"]:
         if v == "FALLBACK":
             return "The backup reviewer approved. Tell the user in its own line: \"Second reviewer could not run: <reason>. {{BACKUP}} {{BACKUP_EFFORT}} checked this instead.\""
@@ -165,10 +165,10 @@ def main():
                     if s["asked"] == 2 and not s["need"] and shared.named(s["edits"]) else "")
             out = {"decision": "block", "reason": f"[review check] {why}{shared.named(s['edits'])}{last} " + (
                 "\"Review skipped:\" does not count here. If the second reviewer and the backup used their 3 rounds together, neither can run, the work is paused, or the "
-                "user skipped the second reviewer, end with \"Not approved: <open problem>\", \"Not approved: paused, waiting on <what>\" or \"Not approved: the user "
+                "user skipped the second reviewer, end with \"Not approved: <open problem>\", \"Not approved: paused. <what is running, or Nothing is running>. Next: <you or me>, <what>\" or \"Not approved: the user "
                 "skipped the second reviewer: '<their exact words>'\", and name the fixes nobody checked." if s["need"] else
                 "If it truly needs no review (small, or unfinished), end with a line \"Review skipped: <reason>\". If the work waits on something, end with "
-                "\"Not approved: paused, waiting on <what>\".")}
+                "\"Not approved: paused. <what is running, or Nothing is running>. Next: <you or me>, <what>\".")}
         elif why and s["asked"] == 2 and not s["told"] and (s["need"] or shared.named(s["edits"])):  # two asks were ignored: show it once, instead of going quiet
             s["asked"] = 3
             out = {"systemMessage": f"[review check]{shared.named(s['edits'])} " + (
