@@ -247,7 +247,7 @@ def missing(s, sensitive, paths):
             return ""  # still running
         if sensitive:
             return ("This is database, login or security work in a strict project with an open review: only the second reviewer at xhigh can close it, there is no fallback. "
-                    "If the second reviewer cannot run, end with \"Not approved: paused, waiting on the second reviewer\".")
+                    "If the second reviewer cannot run, end with \"Not approved: paused. Nothing is running. Next: you, <what the user must do so the second reviewer can run>\".")
         if v == "FALLBACK":
             return "The fallback reviewer approved. Tell the user in its own line: \"Second reviewer could not run: <reason>. <backup model> checked this instead.\""
         if v == "OTHER MODEL":
@@ -268,7 +268,7 @@ def missing(s, sensitive, paths):
     if v in ("NONE", "NO MODEL"):
         return "The last result file has no \"VERDICT:\" line, or no \"REVIEWER:\" line with the model. Run that review again and ask for both lines."
     if v == "OTHER MODEL":
-        return "Another model answered instead of the second reviewer. Tell the user, and for database, login or security work in a strict project end with \"Not approved: paused, waiting on the second reviewer\"."
+        return "Another model answered instead of the second reviewer. Tell the user, and for database, login or security work in a strict project end with \"Not approved: paused. Nothing is running. Next: you, <what the user must do so the second reviewer can run>\"."
     if last == "second" or (last in ("reviewer", "fallback") and not sensitive):
         return ""
     return ("You edited files and the right review was not started after the last edit. Run it now with the exact command in the Reviewer section of SOUL.md "
@@ -295,10 +295,10 @@ def gate(session_id="", attempt=0, final_response="", changed_paths=None, **_):
     s["asks"] = attempt + 1
     return {"action": "continue", "message": f"[review gate] {why}{named(s['edits'])} " + (
         "\"Review skipped:\" does not count here. If the second reviewer and the fallback used their 3 rounds together, neither can run, the work is paused, or the user skipped "
-        "the second reviewer, end with \"Not approved: <open problem>\", \"Not approved: paused, waiting on <what>\" or \"Not approved: the user skipped the second reviewer: '<their exact words>'\", "
+        "the second reviewer, end with \"Not approved: <open problem>\", \"Not approved: paused. <what is running, or Nothing is running>. Next: <you or me>, <what>\" or \"Not approved: the user skipped the second reviewer: '<their exact words>'\", "
         "and name the fixes nobody checked." if s["need"] else
         "If this truly needs no review (small, or unfinished), end with a line \"Review skipped: <reason>\". If the work waits on something, end with "
-        "\"Not approved: paused, waiting on <what>\".")}
+        "\"Not approved: paused. <what is running, or Nothing is running>. Next: <you or me>, <what>\".")}
 
 
 def told(s, final):
@@ -324,7 +324,7 @@ def remind(session_id="", **_):
         return None
     s["quiet"] = False
     return {"context": f"[review gate] Still open from before this message: {why}{named(s['edits'])} First do what the user asks now, then this. If it truly needs no review, "
-                       "end with a line \"Review skipped: <reason>\"; if it waits on something, with \"Not approved: paused, waiting on <what>\"."}
+                       "end with a line \"Review skipped: <reason>\"; if it waits on something, with \"Not approved: paused. <what is running, or Nothing is running>. Next: <you or me>, <what>\"."}
 
 
 def show(response_text="", session_id="", **_):

@@ -247,6 +247,13 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     fix("k5")
     ask("k5", yes)
     check("codex: a pause keeps the round count", "spawn second-reviewer now" in why("k5"))
+    two_no("k10")
+    line = "Not approved: paused. Nothing is running. Next: you, choose when to run it."
+    why("k10", line)
+    why("k10", line)
+    fix("k10")
+    ask("k10", yes)
+    check("codex: the new paused line keeps the round count too", "spawn second-reviewer now" in why("k10"))
     fix("k6")
     ask("k6", "VERDICT: Fixes")
     check("codex: anything but a clear approval is a no", "CHANGES NEEDED" in why("k6"))
