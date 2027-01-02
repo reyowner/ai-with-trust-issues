@@ -1,5 +1,5 @@
 """Tests for the Claude and Hermes review checks in this repo. Run: python tests/test_review_checks.py"""
-import contextlib,importlib.util,io,json,os,pathlib,sys,tempfile
+import contextlib,importlib.util,io,json,os,pathlib,re,sys,tempfile
 def load(n,p):
     s=importlib.util.spec_from_file_location(n,p);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
 ROOT=pathlib.Path(__file__).resolve().parent.parent
@@ -317,4 +317,12 @@ fresh_start();edits(P);run(go(answer=CN,name="y1.md"));edits(P);run(go(answer=CN
 t("second reviewer needed: no extra reminder, no line before it asked",not start() and not end("Hi."))
 ask(0);ask(1);t("second reviewer needed: the line after two asks","second reviewer still has to check" in end("x"))
 fresh_start()
+# 2027-01-01: the paused line says what is running and who acts next. The checks still read it as a pause, and no text asks for the old one.
+WAIT="Not approved: paused. Nothing is running. Next: you, choose when to run it.";RUNS="Not approved: paused. A review is running now. Next: me, you do not need to do anything."
+for w in (WAIT,RUNS):
+    stops("new paused line: enough for now, asked again after a message",[([U,edit()],w),([U],"x")],["",RN])
+    stops("new paused line: keeps the round count",[(r1(),w),([U,edit(),*again(),verdict(CN)],"Done.")],["",F])
+    hs("new paused line: keeps the round count",[([W1,ON(answer=CN)],[w]),([W1,ON(answer=CN,name="r2.md")],["Done."])],["","Run the second reviewer now"])
+for f in [p for d in ("claude","codex","hermes") for p in (ROOT/d).rglob("*") if p.suffix in (".py",".md")]:
+    left=re.findall(r"Not approved: paused, waiting on[^\\\n]{0,30}",pathlib.Path(f).read_text(encoding="utf-8"));t(f"no text asks for the old paused line: {pathlib.Path(f).name}",not left)
 print("FAILED" if bad else "ALL PASSED",len(cases)+extra+14)
